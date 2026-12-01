@@ -1,4 +1,4 @@
-# Folio Notes · v0.1.1
+# Folio Notes · v0.1.2
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
@@ -22,6 +22,12 @@ git push -u origin main
 ```
 
 Create the empty GitHub repository first. Set Pages source to GitHub Actions as described above. The workflow is triggered on subsequent pushes; no manual vendor files are needed.
+
+## PDF engine troubleshooting (v0.1.2)
+
+This release bundles the compatibility (legacy) PDF.js distribution with its matching worker. The deployed HTML references a new versioned application script so older cached source files do not mask the fix. PDF loading errors report the underlying import error or HTTP status. No CDN or npm installation is required for end users.
+
+If PDF import still fails, confirm Pages Source is **GitHub Actions**, check that the latest **Deploy Folio Notes** workflow succeeds, and test in a private browser window. Do not clear all site data: local notebooks are stored in IndexedDB. Export a library backup before any destructive browser storage changes.
 
 ## Run locally (macOS/Linux)
 

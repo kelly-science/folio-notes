@@ -20,7 +20,16 @@ jobs:
           node-version: '22'
       - uses: actions/configure-pages@v5
       - run: npm install --no-audit --no-fund
+      - run: npm test
       - run: npm run build
+      - name: Verify bundled PDF engines
+        run: |
+          test -s dist/vendor/pdf.compat.mjs
+          test -s dist/vendor/pdf.worker.compat.mjs
+          test -s dist/vendor/pdf-lib.mjs
+          test -s dist/app-v0.1.2.js
+          grep -q app-v0.1.2.js dist/index.html
+          grep -q vendor/pdf.compat.mjs dist/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
