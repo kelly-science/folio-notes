@@ -39,7 +39,7 @@
 .tabs::after{content:'';flex:0 0 var(--tab-inset,260px);pointer-events:none}
 .tab-strip .tab{height:var(--tab-pill-height);min-width:126px;max-width:250px;padding:0 1px 0 12px;gap:2px;flex-shrink:0;border-radius:999px;border:1px solid #ffffff18;background:rgba(40,42,48,.64);color:#f0f1f4}.tab-strip .tab.active{background:rgba(35,37,42,.88);color:#fff;border-color:#ffffff38;box-shadow:inset 0 1px 0 #ffffff12}
 .tab-strip .tab-name{display:block;min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:var(--tab-hit);padding:0 4px;border-radius:999px;color:inherit;font-size:13px;line-height:1.3}
-.tab.active .tab-name:hover{text-decoration:underline;text-underline-offset:3px}.tab-strip .tab-close{flex:none;width:var(--tab-hit);height:var(--tab-hit);padding:0;border-radius:50%;color:inherit}.tab-strip .tab-close svg{width:15px;height:15px}.tab-strip .tab-close:hover,.tab-strip .tab-close:focus-visible{background:#ffffff22}.tab-strip .tab-close:active{background:#ffffff35}
+.tab-strip .tab-close{flex:none;width:var(--tab-hit);height:var(--tab-hit);padding:0;border-radius:50%;color:inherit}.tab-strip .tab-close svg{width:15px;height:15px}.tab-strip .tab-close:hover,.tab-strip .tab-close:focus-visible{background:#ffffff22}.tab-strip .tab-close:active{background:#ffffff35}
 .tab-actions{position:absolute;right:5px;top:4px;height:var(--tab-pill-height);display:flex;align-items:center;gap:1px;background:rgba(40,42,48,.80);padding:0 3px 0 5px;z-index:2;border:1px solid #ffffff30;border-radius:999px;-webkit-backdrop-filter:blur(20px) saturate(125%);backdrop-filter:blur(20px) saturate(125%);box-shadow:0 2px 8px #0003,inset 0 1px 0 #ffffff12}
 .tab-actions .icon-btn{width:var(--tab-hit);height:var(--tab-hit);flex:none;padding:0;border-radius:50%}.tab-actions .icon-btn svg{width:18px;height:18px}
 .tab-actions .save-status{height:var(--tab-hit);min-width:var(--tab-hit);max-width:132px;overflow:hidden;text-overflow:ellipsis;margin:0 2px 0 0;border-radius:999px}
@@ -61,3 +61,51 @@
 @media(max-width:600px){.editor{--tab-row-height:52px;--tab-pill-height:44px;--tab-hit:40px}.tab-actions{right:4px;padding:0 2px;gap:0}.tab-actions .save-status{font-size:0;max-width:var(--tab-hit);padding:0;margin:0;justify-content:center}.tab-strip .tab{min-width:108px;padding-left:9px}.toolbar-back{flex-basis:36px}.toolbar-back #back{width:32px}.toolbar-scroll{padding:3px 5px;gap:5px}.editor .paper-area{padding-top:calc(var(--chrome-height) + 10px)}}
 @media(max-width:380px){.editor{--tab-hit:38px}.tab-strip .tab{min-width:104px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tab-strip{background:rgba(90,92,98,.90)}.tab-actions{background:rgba(40,42,48,.96)}}
+
+/* Experimental unified dark glass; one backdrop layer for both rows. */
+.editor{--tab-row-height:46px;--tab-pill-height:36px;--tab-hit:32px;--drawing-row-height:44px;--glass:rgba(41,43,47,.72)}
+.editor-glass{position:relative;z-index:12;flex:none;height:var(--chrome-height);background:var(--glass);-webkit-backdrop-filter:blur(15px) saturate(115%);backdrop-filter:blur(15px) saturate(115%);box-shadow:0 1px 0 #ffffff19,0 4px 12px #0002}
+.editor-glass .tab-strip,.editor-glass .toolbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:0}
+.editor-glass .toolbar-back{background:transparent}
+.tab-strip .tabs{padding:5px 0 5px 6px;gap:5px}
+.tab-strip .tab{min-width:118px;padding-left:9px;background:rgba(22,24,28,.36);border-color:#ffffff0c;color:#c9cbd1;box-shadow:none}
+.tab-strip .tab.active{background:rgba(119,124,133,.52);border-color:#ffffff2e;color:#fff;box-shadow:inset 0 1px 0 #ffffff13}
+.tab-strip .tab-name{font-size:12px}.tab-strip .tab-close{border-radius:50%}.tab-strip .tab-close svg{width:13px;height:13px}
+.tab-actions{top:5px;background:rgba(32,34,39,.78);gap:0;padding:0 3px;border-color:#ffffff20;box-shadow:0 1px 5px #0003}
+.tab-actions .icon-btn svg{width:17px;height:17px}.tab-actions .save-status{font-size:10px;padding:0 7px;max-width:105px}
+.toolbar-scroll{padding-block:2px}.toolbar .toolgroup button.selected{background:#ffffff20;color:var(--blue)}
+.items .new-tile{background:none;border:1px solid transparent;gap:8px;outline-offset:2px;white-space:normal;font-weight:400;justify-content:start}
+.items .new-tile:hover{background:#ffffff07;border-color:#ffffff0a}
+.items .new-tile .preview{width:100%;height:178px;max-width:none;margin:0;border:0;cursor:pointer}
+.new-tile .new-document-outline{width:116px;height:158px;display:grid;place-items:center;border:1.5px dashed #43a8f6;border-radius:5px;background:#43a8f604;color:var(--blue)}
+.new-tile .new-document-outline svg{width:26px;height:26px}.new-tile:hover .new-document-outline{background:#43a8f610;border-color:#79c5ff}
+.items.list .new-tile .preview{height:56px;max-width:60px}.items.list .new-document-outline{width:37px;height:50px}.items.list .new-document-outline svg{width:19px;height:19px}
+
+@media(max-width:600px){.editor{--tab-row-height:44px;--tab-pill-height:34px;--tab-hit:30px;--drawing-row-height:44px}.tab-strip .tab{min-width:102px;padding-left:7px}.tab-actions .save-status{font-size:0;padding:0;max-width:var(--tab-hit)}.items .new-tile .preview{height:130px}.new-tile .new-document-outline{width:84px;height:116px}.items.list .new-tile .preview{height:56px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.editor-glass{background:rgba(41,43,47,.93)}}
+
+/* Experimental preview 2: equal-width document tabs and matching action pill. */
+.editor{--tab-width:156px;--active-pill-fill:rgba(119,124,133,.52);--active-pill-border:1px solid #ffffff2e}
+.tab-strip .tab{box-sizing:border-box;flex:0 0 var(--tab-width);width:var(--tab-width);min-width:var(--tab-width);max-width:var(--tab-width);height:var(--tab-pill-height);padding:0 1px 0 9px}
+.tab-strip .tab.active,.tab-strip .tab-actions{box-sizing:border-box;height:var(--tab-pill-height);background:var(--active-pill-fill);border:var(--active-pill-border);border-radius:999px;box-shadow:none;color:#fff;-webkit-backdrop-filter:blur(15px) saturate(115%);backdrop-filter:blur(15px) saturate(115%)}
+.tab-strip .tab-actions{top:50%;transform:translateY(-50%)}
+.tab-strip .tab-name:hover,.tab-strip .tab-name:active{background:transparent;text-decoration:none}
+.tab-strip .tab.active .tab-name{cursor:default}
+.tab-strip .tab-name:focus-visible{outline:2px solid #79c5ff;outline-offset:-2px}
+@media(max-width:600px){.editor{--tab-width:128px}.tab-strip .tab{padding-left:7px}}
+
+/* Preview 3: centered labels, overflow-only marquee, matching action glyphs. */
+.editor{--active-pill-ink:#fff;--tab-label-reserve:calc(var(--tab-hit) + 2px)}
+.tab-strip .tab{position:relative;padding:0;gap:0;justify-content:center}
+.tab-strip .tab.active,.tab-strip .tab-actions{color:var(--active-pill-ink)}
+.tab-strip .tab-name{position:absolute;left:var(--tab-label-reserve);right:var(--tab-label-reserve);top:50%;transform:translateY(-50%);width:auto;padding:0;display:flex;justify-content:center;align-items:center;overflow:hidden;text-overflow:clip;white-space:nowrap;text-align:center}
+.tab-strip .tab-name-text{display:block;flex:none;width:max-content;max-width:none;white-space:nowrap;line-height:1.3}
+.tab-strip .tab-name.is-overflowing{justify-content:flex-start;mask-image:linear-gradient(to right,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 5px,#000 calc(100% - 5px),transparent 100%)}
+.tab-strip .tab-name.is-overflowing .tab-name-text{animation:tab-title-marquee var(--marquee-duration,5s) ease-in-out infinite}
+@keyframes tab-title-marquee{0%,18%{transform:translateX(0)} 50%,68%{transform:translateX(calc(-1 * var(--marquee-distance,0px)))} 100%{transform:translateX(0)}}
+.tab-strip .tab-close{position:absolute;right:1px;top:50%;transform:translateY(-50%);border-radius:50%}
+.tab-strip .tab-actions .icon-btn,.tab-strip .tab-actions .save-status{color:var(--active-pill-ink)}
+.tab-strip .tab-actions .save-status[data-tone="good"]::before{background:#78d9a6}
+.tab-strip .tab-actions .save-status[data-tone="warn"]::before{background:#f2b86a}
+.tab-strip .tab-actions .save-status[data-tone="busy"]::before{background:#aab9cb}
+@media(prefers-reduced-motion:reduce){.tab-strip .tab-name.is-overflowing{mask-image:none;-webkit-mask-image:none}.tab-strip .tab-name.is-overflowing .tab-name-text{animation:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}}

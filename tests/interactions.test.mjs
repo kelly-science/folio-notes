@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {canMove,strokeBounds,selectionBounds,lassoHits,transformStroke,resizeFactor,pinchGeometry} from '../interactions-v0.1.4.js';
+import {canMove,strokeBounds,selectionBounds,lassoHits,transformStroke,resizeFactor,pinchGeometry} from '../interactions-v0.1.9.js';
 const records=[{id:'a',parent:null,type:'folder'},{id:'b',parent:'a',type:'folder'},{id:'note',parent:'b',type:'note'},{id:'other',parent:null,type:'folder'}];
 assert.equal(canMove(records,'note','a'),true);assert.equal(canMove(records,'note',null),true);assert.equal(canMove(records,'note','b'),false);assert.equal(canMove(records,'a','b'),false);assert.equal(canMove(records,'a','a'),false);assert.equal(canMove(records,'a','note'),false);assert.equal(canMove(records,'a','missing'),false);
 const poly=[{x:10,y:10},{x:40,y:10},{x:40,y:40},{x:10,y:40}];const line={tool:'line',width:2,points:[{x:0,y:25,p:.5},{x:50,y:25,p:.7}]};
@@ -11,3 +11,7 @@ assert.deepEqual(strokeBounds(line),{x:-1,y:24,w:52,h:2});assert.ok(selectionBou
 assert.equal(resizeFactor({x:0,y:0},{x:10,y:10},{x:20,y:20}),2);assert.equal(resizeFactor({x:0,y:0},{x:10,y:10},{x:-10,y:-10}),.1);
 assert.deepEqual(pinchGeometry({x:0,y:0},{x:30,y:40}),{x:15,y:20,distance:50});
 console.log('PASS: folder move validation, lasso geometry, text and shape selection, proportional transform, immutable stroke data and pinch geometry.');
+const photo={tool:'photo',src:'data:image/webp;base64,AA==',width:1,points:[{x:0,y:0},{x:60,y:60}]};
+assert.deepEqual(strokeBounds(photo),{x:0,y:0,w:60,h:60});assert.equal(lassoHits(photo,poly),true);assert.equal(lassoHits(photo,[{x:61,y:61},{x:70,y:61},{x:70,y:70}]),false);
+const moved=transformStroke(photo,{x:0,y:0},2,5,10);assert.equal(moved.src,photo.src);assert.deepEqual(strokeBounds(moved),{x:5,y:10,w:120,h:120});
+console.log('PASS: photo selection and transforms.');

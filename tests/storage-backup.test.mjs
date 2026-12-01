@@ -40,3 +40,4 @@ let newId='Library-'+crypto.randomUUID();await writeLibrary(root,newId,[]);asser
 // Detect incomplete files, no silently partial restores.
 let file=await documents.getFileHandle(m4.entries.find(e=>e.id==='p').file);file.blob=new Blob(['corrupt']);await assert.rejects(readLibrary(library,m4),/Incomplete backup/);
 console.log('PASS: editable notes and byte-exact PDFs, folder recovery, incremental writes, 3-version retention, failed commit safety, independent libraries, incomplete-file detection.');
+const photoNote=structuredClone(note);photoNote.pages[0].strokes.push({tool:'photo',src:'data:image/webp;base64,AA==',width:1,points:[{x:10,y:20},{x:100,y:120}]});assert.deepEqual(await unpackDocument(packDocument(photoNote)),photoNote);console.log('PASS: photo data retained in document backup.');

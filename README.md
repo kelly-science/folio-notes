@@ -1,3 +1,7 @@
+# v0.1.9 — Unified Glass & Photos
+
+Merges approved experimental preview v4 into the full PWA. The New tile replaces the toolbar button; tabs have fixed width, centered marquee labels, and a matching action pill. Insert Photo creates editable, locally stored image annotations; lasso to move, resize, copy or delete. PDF export waits for embedded photos to decode. Existing IndexedDB and backup formats are retained. The GitHub build uses versioned app and stylesheet assets.
+
 # Folio Notes · v0.1.8
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
