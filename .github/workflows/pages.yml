@@ -24,23 +24,25 @@ jobs:
       - run: npm run build
       - name: Verify bundled PDF engines
         run: |
-          test -s dist/vendor/v0.1.10/pdf.compat.mjs
-          test -s dist/vendor/v0.1.10/pdf.worker.compat.mjs
-          test -s dist/vendor/v0.1.10/pdf-lib.mjs
-          test -s dist/app-v0.1.10.js
-          grep -q app-v0.1.10.js dist/index.html
-          test -s dist/style-v0.1.10.css
-          grep -q style-v0.1.10.css dist/index.html
-          grep -q vendor/v0.1.10/pdf.compat.mjs dist/sw.js
+          test -s dist/vendor/v0.1.11/pdf.compat.mjs
+          test -s dist/vendor/v0.1.11/pdf.worker.compat.mjs
+          test -s dist/vendor/v0.1.11/pdf-lib.mjs
+          test -s dist/app-v0.1.11.js
+          grep -q app-v0.1.11.js dist/index.html
+          test -s dist/style-v0.1.11.css
+          grep -q style-v0.1.11.css dist/index.html
+          grep -q vendor/v0.1.11/pdf.compat.mjs dist/sw.js
           test -s dist/storage-backup-v0.1.3.js
           grep -q storage-backup-v0.1.3.js dist/sw.js
           test -s dist/interactions-v0.1.9.js
           grep -q interactions-v0.1.9.js dist/sw.js
           test -s dist/version.json
-          grep -q '"version": "0.1.10"' dist/version.json
-          test -s dist/reliability-v0.1.10.js
-          grep -q reliability-v0.1.10.js dist/sw.js
-          grep -q vendor/v0.1.10/pdf.worker.compat.mjs dist/sw.js
+          grep -q '"version": "0.1.11"' dist/version.json
+          test -s dist/reliability-v0.1.11.js
+          grep -q reliability-v0.1.11.js dist/sw.js
+          grep -q vendor/v0.1.11/pdf.worker.compat.mjs dist/sw.js
+          test -s dist/rendering-v0.1.11.js
+          grep -q rendering-v0.1.11.js dist/sw.js
           test -s dist/laser-v0.1.6.js
           grep -q laser-v0.1.6.js dist/sw.js
       - name: Browser PDF and offline smoke test

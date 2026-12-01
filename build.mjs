@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 const {version,dependencies}=JSON.parse(await readFile('package.json','utf8'));
 const appName=`app-v${version}.js`,styleName=`style-v${version}.css`,vendor=`vendor/v${version}`;
 await rm('dist',{recursive:true,force:true});await mkdir(`dist/${vendor}`,{recursive:true});
-for(const f of ['index.html','manifest.webmanifest','icons','storage-backup-v0.1.3.js','interactions-v0.1.9.js','laser-v0.1.6.js','reliability-v0.1.10.js'])await cp(f,join('dist',f),{recursive:true});
+for(const f of ['index.html','manifest.webmanifest','icons','storage-backup-v0.1.3.js','interactions-v0.1.9.js','laser-v0.1.6.js','reliability-v0.1.11.js','rendering-v0.1.11.js'])await cp(f,join('dist',f),{recursive:true});
 await cp('style.css',join('dist',styleName));await cp('app.js',join('dist',appName));
 await writeFile('dist/index.html',(await readFile('dist/index.html','utf8')).replace('src="app.js"',`src="${appName}"`).replace('href="style.css"',`href="${styleName}"`));
 for(const [source,target] of [['pdf.mjs','pdf.compat.mjs'],['pdf.worker.mjs','pdf.worker.compat.mjs']])await cp('node_modules/pdfjs-dist/legacy/build/'+source,`dist/${vendor}/${target}`);

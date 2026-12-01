@@ -128,3 +128,12 @@ Document tabs and the fixed right action cluster have matching 48 px pill height
 - CI now checks the versioned files, runs unit tests, then runs a real browser smoke test of PDF import/render/export and offline reopening before deployment. Locally, npm downloads and full browser navigation were unavailable; the unit tests and isolated Chromium layout checks passed. The live smoke test must pass in Actions before this release deploys.
 
 Never use Clear site data to update Folio Notes: it can delete the IndexedDB library. Use the new updater, or a hard refresh, and keep an independent disk backup.
+
+
+## v0.1.11 — Portrait toolbar and high-resolution ink
+
+- Four quick colors (black, red, blue, yellow) plus the existing custom picker. The compact toolbar fits at 768px portrait width; controls wrap instead of clipping on smaller screens. The measured height of the unified glass chrome keeps the page fit and thumbnail sidebar below it.
+- Ink is redrawn from editable page-space stroke geometry at the current zoom and device pixel ratio, with a 90 ms resize debounce for pinch gestures. The backing store is limited to 4096 pixels per side and ten million pixels total to reduce memory pressure. The existing 400% zoom limit is unchanged. Unused laser and selection canvases release their large backing stores.
+- The external display draws the original strokes and live in-progress ink directly into the destination canvas at display resolution, independently of the editor's raster ink layer. Notebook paper is also drawn at the destination resolution. PDF backgrounds and imported photos remain raster images at their original rendering/resolution limits; flattened PDF exports retain their previous resolution.
+- The storage format, backup format and PDF engine version remain unchanged. The release-specific app and PDF dependency paths are now v0.1.11.
+- Eight local Node regression suites passed. Isolated Chromium checks using the production HTML, CSS and rendering functions with an in-memory notebook verified toolbar clearance from 320–1280px, sidebar placement, and ink persistence through 305% zoom and fit reset. Full navigation was blocked by the local browser environment. CI includes a real PDF zoom and toolbar smoke test; physical Chromebook/projector performance remains unverified.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {paintProjectedPage} from '../rendering-v0.1.11.js';
 // Unit test the production presentation controller without a browser or PDF dependencies.
 const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const code=source.slice(source.indexOf('let presentation=null'),source.indexOf('function toast(s)'));
@@ -18,22 +19,23 @@ const viewport={...events(),clientWidth:800,clientHeight:600,clientLeft:0,client
 const els={present:btn,editor:{hidden:false},paper,viewport};const bg={width:800},ink={width:800};
 const toasts=[];
 let chromeBottom=0;
-const box={console,document:{querySelector:()=>({getBoundingClientRect:()=>({bottom:chromeBottom})})},$:id=>els[id],active:{},bg,ink,laserOpacity:0,laserCanvas:{width:800},toast:s=>toasts.push(s),window:{...events(),open(){if(blocked)return null;popup.closed=false;return popup}},requestAnimationFrame:f=>{let i=++serial;frames.set(i,f);return i},cancelAnimationFrame:i=>frames.delete(i),setInterval:f=>{let i=++serial;intervals.set(i,f);return i},clearInterval:i=>intervals.delete(i)};
+const box={console,document:{querySelector:()=>({getBoundingClientRect:()=>({bottom:chromeBottom})})},$:id=>els[id],active:{type:'pdf'},bg,ink,stroke:null,currentPage:()=>({width:400,height:800,strokes:[]}),paintProjectedPage,drawPageStrokes:(...a)=>calls.push(['vector',...a]),drawStroke:()=>{},paperDraw:()=>{},laserOpacity:0,laserCanvas:{width:800},toast:s=>toasts.push(s),window:{...events(),open(){if(blocked)return null;popup.closed=false;return popup}},requestAnimationFrame:f=>{let i=++serial;frames.set(i,f);return i},cancelAnimationFrame:i=>frames.delete(i),setInterval:f=>{let i=++serial;intervals.set(i,f);return i},clearInterval:i=>intervals.delete(i)};
 vm.createContext(box);vm.runInContext(code,box);
 function flush(){for(const [i,f] of [...frames]){frames.delete(i);f()}}
 function draws(){return calls.filter(c=>c[0]==='drawImage')}
-btn.onclick();assert.equal(btn['aria-pressed'],'true');assert.deepEqual(doc.body.children,[canvas]);assert.equal(draws().length,2);assert.deepEqual(draws()[0],['drawImage',bg,250,30,400,800]);assert.deepEqual(draws()[1],['drawImage',ink,250,30,400,800]);
-vm.runInContext('schedulePresentation();schedulePresentation()',box);assert.equal(frames.size,1);flush();assert.equal(draws().length,4);
-viewport.clientHeight=400;viewport.handlers.scroll();flush();assert.equal(draws().length,6);assert.deepEqual(draws().at(-1),['drawImage',ink,187.5,87.5,500,1000]);
+function transforms(){return calls.filter(c=>c[0]==='setTransform')}
+btn.onclick();assert.equal(btn['aria-pressed'],'true');assert.deepEqual(doc.body.children,[canvas]);assert.equal(draws().length,1);assert.deepEqual(draws()[0],['drawImage',bg,250,30,400,800]);assert.deepEqual(transforms().at(-1),['setTransform',1,0,0,1,250,30]);assert.equal(calls.filter(c=>c[0]==='vector').length,1);
+vm.runInContext('schedulePresentation();schedulePresentation()',box);assert.equal(frames.size,1);flush();assert.equal(draws().length,2);
+viewport.clientHeight=400;viewport.handlers.scroll();flush();assert.equal(draws().length,3);assert.deepEqual(draws().at(-1),['drawImage',bg,187.5,87.5,500,1000]);
 canvas.clientWidth=1200;popup.handlers.resize();flush();assert.equal(canvas.width,1200);
 paper.hidden=true;vm.runInContext('schedulePresentation()',box);const count=draws().length;flush();assert.equal(draws().length,count);
 paper.hidden=false;box.active=null;vm.runInContext('schedulePresentation()',box);flush();assert.equal(draws().length,count);
-box.active={};vm.runInContext('schedulePresentation()',box);flush();assert.equal(draws().length,count+2);
+box.active={type:'pdf'};vm.runInContext('schedulePresentation()',box);flush();assert.equal(draws().length,count+1);
 box.laserOpacity=.42;vm.runInContext('schedulePresentation()',box);flush();assert.deepEqual(draws().at(-1),['drawImage',box.laserCanvas,225,45,600,1200]);assert.equal(ctx.globalAlpha,1);box.laserOpacity=0;
 // Overlay crops the presentation to the visible area below the editor toolbar.
-chromeBottom=100;viewport.handlers.scroll();flush();assert.deepEqual(draws().at(-1),['drawImage',ink,225,-30,600,1200]);chromeBottom=0;
+chromeBottom=100;viewport.handlers.scroll();flush();assert.deepEqual(draws().at(-1),['drawImage',bg,225,-30,600,1200]);chromeBottom=0;
 doc.handlers.dblclick();assert.ok(doc.fullscreenElement);doc.handlers.dblclick();assert.equal(doc.fullscreenElement,null);
 btn.onclick();assert.equal(popup.closed,true);assert.equal(btn['aria-pressed'],'false');assert.equal(intervals.size,0);
 btn.onclick();popup.closed=true;for(const f of intervals.values())f();assert.equal(btn['aria-pressed'],'false');
 blocked=true;btn.onclick();assert.equal(btn['aria-pressed'],'false');assert.ok(toasts.at(-1).includes('Popup blocked'));
-console.log('PASS: canvas composition, coalescing, scroll geometry, resize, privacy blanking, fullscreen dispatch, close, manual closure, blocked popup.');
+console.log('PASS: destination-resolution vector composition, coalescing, scroll geometry, resize, privacy blanking, fullscreen dispatch, close, manual closure, blocked popup.');

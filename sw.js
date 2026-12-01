@@ -1,5 +1,5 @@
 const CACHE="folio-dev-v1";
-const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.3.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.10.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
+const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.3.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.11.js","./rendering-v0.1.11.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
 const scope=new URL(self.registration.scope);
 const owned=new Set(ASSETS.map(p=>new URL(p,scope).href));
 // Only activate a replacement after the user requests it (or old windows close).
