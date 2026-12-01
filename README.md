@@ -1,4 +1,4 @@
-# Folio Notes · v0.1.3
+# Folio Notes · v0.1.4
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
@@ -66,7 +66,7 @@ The popup is local and uses the existing rendered paper and ink canvases, so it 
 
 ## Storage and school use
 
-No user data is sent to GitHub by this app. The site is public but the library is local to the browser profile and origin. Clearing site data, switching profiles, school-managed session resets, storage eviction, or moving to a different URL may remove access. Export backups regularly. For student use, confirm district policies and test storage persistence and install permissions on managed Chromebooks. No cloud sync, accounts, collaborative editing, handwriting recognition, lasso, pinch zoom, or teacher dashboard yet. The app does not claim compliance certification.
+No user data is sent to GitHub by this app. The site is public but the library is local to the browser profile and origin. Clearing site data, switching profiles, school-managed session resets, storage eviction, or moving to a different URL may remove access. Export backups regularly. For student use, confirm district policies and test storage persistence and install permissions on managed Chromebooks. No cloud sync, accounts, collaborative editing, handwriting recognition or teacher dashboard yet. The app does not claim compliance certification.
 
 ## Validation and next steps
 
@@ -83,3 +83,16 @@ Open **Local Storage & Backup** using the archive icon in the library, the edito
 - To recover the entire library, click **Restore from Folder** and select the original chosen folder, `Folio Notes Backups`, or the `Library-...` directory. Choose the desired dated version. For a single document, click **Restore file** and select a `.folio` file from Documents. Older manual JSON backups remain compatible. All restores import new copies and do not overwrite current items.
 - The archive button and editor save status show when the browser copy has saved, when disk backup is pending, or when permission is missing. Use Reconnect when prompted. A paused backup leaves existing files intact. Backup permissions depend on Chrome/Edge, installation and school-managed device policy; browsers without the File System Access API retain manual JSON export and restore. Backups require an open application; background/closing browser writes are not guaranteed.
 - The automatic folder is not a sync service or a substitute for a second-device backup. Files are not encrypted by Folio and can be lost if the device is wiped, so use a school-approved external or cloud backup where appropriate. Do not commit backup files to GitHub.
+
+## Visual & interaction update (v0.1.4)
+
+- **Library:** New is in the header beside Backup. The bottom navigation is a compact horizontal pill. The redundant Documents/count heading and New tile are removed. Drag a document or folder onto another folder to move it. In a folder, drop it onto a breadcrumb (including Documents for the root). A blue outline marks a valid destination. On touch screens, drag using the small six-dot grip; tapping the grip or choosing Move to folder opens the accessible destination picker. Circular folder moves are prevented.
+- **Transitions:** library/editor and folder navigation, page changes, menus, dialogs, sidebar and toasts have short animations; reduced-motion preferences are respected.
+- **Pinch zoom:** two fingers zoom and pan around the gesture midpoint. One finger pans in pen-only mode. With finger drawing enabled, adding a second finger cancels the unfinished touch stroke and begins a pinch. Pen and mouse strokes stay separate. Zoom is a display transform; it does not change the original PDF or page coordinates.
+- **Colors:** round fixed-size palette buttons plus the rainbow-ring custom color control (browser color picker). The last custom color is remembered.
+- **Lasso:** select the dashed-loop tool and enclose ink, highlights, shapes or typed text. Tap an annotation for single selection. Drag inside the dashed blue box to move; drag a corner handle to resize proportionally. Use the floating selection controls to copy, paste, duplicate, delete or deselect. Copy/paste works across pages and documents within the current app session. Keyboard shortcuts: Ctrl/Cmd+C, X, V, D, Delete/Backspace, Escape. Undo/redo works for committed transformations, deletion and paste. Selection handles do not appear in thumbnails, exports or the presentation display. The original PDF background and its embedded text/images are not selectable.
+- **Compatibility:** IndexedDB names and stored annotation format are unchanged. Local backup and presentation modules are preserved. GitHub Actions packages the new interaction module and versioned script/styles for cache-safe deployment.
+
+### v0.1.4 validation
+
+Run `npm test` for presentation, backup storage, backup controller and geometry tests. Browser navigation is blocked in the build environment; physical touch/pen behavior, color picker UI, transitions, PDF rendering and live deployment need on-device verification. Before classroom use: test folder drops (including nested folders and root), pinch with pen-only on and off, lasso select/move/resize/copy/delete/undo on a PDF and a notebook, then reload and check backup status and external display.

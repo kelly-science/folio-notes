@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {canMove,strokeBounds,selectionBounds,lassoHits,transformStroke,resizeFactor,pinchGeometry} from '../interactions-v0.1.4.js';
+const records=[{id:'a',parent:null,type:'folder'},{id:'b',parent:'a',type:'folder'},{id:'note',parent:'b',type:'note'},{id:'other',parent:null,type:'folder'}];
+assert.equal(canMove(records,'note','a'),true);assert.equal(canMove(records,'note',null),true);assert.equal(canMove(records,'note','b'),false);assert.equal(canMove(records,'a','b'),false);assert.equal(canMove(records,'a','a'),false);assert.equal(canMove(records,'a','note'),false);assert.equal(canMove(records,'a','missing'),false);
+const poly=[{x:10,y:10},{x:40,y:10},{x:40,y:40},{x:10,y:40}];const line={tool:'line',width:2,points:[{x:0,y:25,p:.5},{x:50,y:25,p:.7}]};
+assert.equal(lassoHits(line,poly),true);assert.equal(lassoHits({...line,points:[{x:0,y:0},{x:5,y:5}]},poly),false);
+const text={tool:'text',width:10,text:'abcd',points:[{x:5,y:20}]};assert.equal(lassoHits(text,poly),true);
+const rect={tool:'rect',width:2,points:[{x:0,y:0},{x:60,y:60}]};assert.equal(lassoHits(rect,poly),false);assert.equal(lassoHits(rect,[{x:-5,y:20},{x:5,y:20},{x:5,y:30},{x:-5,y:30}]),true);
+const copy=transformStroke(line,{x:0,y:25},2,5,6);assert.equal(copy.width,4);assert.deepEqual(copy.points,[{x:5,y:31,p:.5},{x:105,y:31,p:.7}]);assert.equal(line.points[1].x,50);
+assert.deepEqual(strokeBounds(line),{x:-1,y:24,w:52,h:2});assert.ok(selectionBounds([line,text]).h>2);
+assert.equal(resizeFactor({x:0,y:0},{x:10,y:10},{x:20,y:20}),2);assert.equal(resizeFactor({x:0,y:0},{x:10,y:10},{x:-10,y:-10}),.1);
+assert.deepEqual(pinchGeometry({x:0,y:0},{x:30,y:40}),{x:15,y:20,distance:50});
+console.log('PASS: folder move validation, lasso geometry, text and shape selection, proportional transform, immutable stroke data and pinch geometry.');

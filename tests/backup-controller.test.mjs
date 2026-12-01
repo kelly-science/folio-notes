@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
-const code=source.slice(source.indexOf('let backupConfig=null'),source.indexOf('async function init(){'));
+const code=source.slice(source.indexOf('let backupConfig=null'),source.indexOf('// Library navigation and pointer-based drag/drop'));
 const elements=new Map(),timers=new Map(),events={},messages=[];let timerId=0,permission='granted',config=null,picked=0,permissionRequests=0,writeCalls=0,committed=[{id:'note',type:'note'}],delay=null;
 const elem=id=>{if(!elements.has(id))elements.set(id,{textContent:'',dataset:{},setAttribute(){},open:false,showModal(){this.open=true},close(){this.open=false}});return elements.get(id)};
 const handle={name:'My files',async queryPermission(){return permission},async requestPermission(){permissionRequests++;permission='granted';return permission},async isSameEntry(other){return other===this}};
