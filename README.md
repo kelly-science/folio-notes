@@ -1,4 +1,4 @@
-# Folio Notes · v0.1.4
+# Folio Notes · v0.1.5
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
@@ -96,3 +96,11 @@ Open **Local Storage & Backup** using the archive icon in the library, the edito
 ### v0.1.4 validation
 
 Run `npm test` for presentation, backup storage, backup controller and geometry tests. Browser navigation is blocked in the build environment; physical touch/pen behavior, color picker UI, transitions, PDF rendering and live deployment need on-device verification. Before classroom use: test folder drops (including nested folders and root), pinch with pen-only on and off, lasso select/move/resize/copy/delete/undo on a PDF and a notebook, then reload and check backup status and external display.
+
+## Editor cleanup & laser pointer (v0.1.5)
+
+The zoom buttons are grouped tightly. Page thumbnails, previous/next, direct page jump and the notebook add-page glyph are now in the floating frosted-glass pill at the lower left. PDFs retain fixed page counts. The pen-only status is available from the stylus toggle.
+
+Select the red laser tool and draw with your pen or mouse. Lift the pen for up to 2.5 seconds to add more marks to the same group. Every new stroke restarts the hold interval when released; the complete group then fades over 0.85 seconds. A new stroke during the fade starts a fresh group. Switching pages or leaving the editor clears the temporary marks. The external display mirrors the laser, but the marks never enter document records, undo history, thumbnails, PDF exports or backups. Finger drawing follows the existing pen-only setting.
+
+Validation: the Node regression suite includes laser group hold/fade, pointer cancel, transient ink isolation and presentation compositing tests. HTML control wiring and JavaScript syntax were checked. Browser navigation in the test environment was blocked by administrator policy; physical stylus, live visual layout and external monitor tests remain to be performed. GitHub Actions installs and bundles PDF dependencies on deployment.

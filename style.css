@@ -19,3 +19,17 @@
 @supports (transition-behavior:allow-discrete){dialog{opacity:0;scale:.97;transition:opacity .16s ease,scale .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}dialog[open]{opacity:1;scale:1;animation:none}dialog::backdrop{opacity:0;transition:opacity .16s ease,display .16s allow-discrete,overlay .16s allow-discrete}dialog[open]::backdrop{opacity:1;animation:none}@starting-style{dialog[open]{opacity:0;scale:.97}dialog[open]::backdrop{opacity:0}}}
 @media(max-width:600px){.tile .drag-grip{top:34px;bottom:auto}.items.list .drag-grip{top:18px}}
 @media(max-width:365px){#new .new-label{display:none}#new{padding:7px 9px}.brand-light{display:none}}
+
+/* v0.1.5 — floating page navigation and compact zoom */
+.zoom-control{display:inline-flex;align-items:center;gap:0;flex:none;border-radius:9px;background:#ffffff08;padding:0 1px;margin-left:2px;}
+.last-tools .zoom-control button{width:26px;height:32px;padding:0;gap:0;flex:none}
+.last-tools .zoom-control button svg{width:17px;height:17px}
+.last-tools .zoom-control #zoomLabel{width:43px;font-size:12px;font-variant-numeric:tabular-nums}
+.page-navigation{position:absolute;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border:1px solid #ffffff28;border-radius:999px;background:rgba(41,44,50,.78);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);box-shadow:0 4px 17px #0005;color:#e0e6ef;white-space:nowrap}
+.page-navigation button{flex:none;height:32px;min-width:32px;padding:0 5px;border-radius:999px;gap:0;color:inherit}
+.page-navigation .icon-btn{width:32px;color:#c6d9ef}.page-navigation svg{width:18px;height:18px}.page-navigation #pageIndicator{min-width:49px;font-size:12px;font-variant-numeric:tabular-nums}.page-navigation .footer-divider{margin:0 2px;height:17px}.page-navigation #addPage{color:var(--blue)}
+.workspace:has(.page-sidebar:not([hidden])) .page-navigation{left:178px}
+.paper-area{padding-bottom:64px}.paper canvas#laserCanvas{pointer-events:none;z-index:3;opacity:0}
+#inkCanvas.laser{cursor:crosshair}#tools [data-tool="laser"]{color:#ff9b9f}#tools [data-tool="laser"].selected{color:#ff565f;background:#6a3c44}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.workspace:has(.page-sidebar:not([hidden])) .page-navigation{left:12px}.page-navigation{left:8px;bottom:max(8px,env(safe-area-inset-bottom))}.paper-area{padding-bottom:60px}}

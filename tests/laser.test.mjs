@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {LaserInk,drawLaser} from '../laser-v0.1.5.js';
+import {readFileSync} from 'node:fs';
+const laser=new LaserInk(),p={x:10,y:20},q={x:30,y:40};
+assert.equal(laser.opacity(0),0);assert.ok(laser.begin(1,p,0));assert.equal(laser.begin(2,q,0),false);assert.ok(laser.append(1,[q]));assert.equal(laser.append(2,[q]),false);assert.equal(laser.opacity(10000),1);assert.ok(laser.end(1,10000));assert.equal(laser.opacity(12499),1);
+assert.ok(laser.begin(2,q,12000));assert.equal(laser.paths.length,2);assert.ok(laser.end(2,12100));assert.equal(laser.fadeAt,14600);assert.equal(laser.opacity(14600),1);assert.equal(laser.opacity(15025),.5);assert.equal(laser.opacity(15450),0);
+assert.ok(laser.begin(3,p,15025));assert.equal(laser.paths.length,1);assert.ok(laser.cancel(3,15030));assert.equal(laser.opacity(15031),0);
+laser.begin(4,p,16000);laser.end(4,16010);laser.begin(5,q,16100);laser.cancel(5,16101);assert.equal(laser.paths.length,1);assert.equal(laser.opacity(16102),1);laser.clear();assert.equal(laser.pointer,null);assert.equal(laser.opacity(16103),0);
+const ops=[];const ctx=Object.fromEntries(['save','restore','setTransform','beginPath','moveTo','lineTo','stroke'].map(k=>[k,(...args)=>ops.push([k,...args])]));drawLaser(ctx,[[p],[p,q]],2,3,1);assert.equal(ops.filter(x=>x[0]==='stroke').length,3);assert.ok(ops.some(x=>x[0]==='lineTo'&&x[1]===60&&x[2]===120));assert.equal(ops[0][0],'save');assert.equal(ops.at(-1)[0],'restore');
+const src=readFileSync(new URL('../app.js',import.meta.url),'utf8');assert.ok(src.includes("if(tool==='laser'){if(selected==='laser')startLaser(e,p);return}"));assert.ok(src.includes('if(finishLaser(e))return;'));assert.ok(!src.slice(src.indexOf('function snapshotPage'),src.indexOf('function redraw')).includes('laserCanvas'));assert.ok(!src.slice(src.indexOf('async function exportPDF'),src.indexOf('async function exportPDF')+1600).includes('laserCanvas'));assert.ok(src.includes('const token=++renderVersion;clearLaser();'));
+console.log('PASS: laser multi-stroke hold, fade, restart, pointer cancellation, drawing geometry, transient storage isolation wiring.');
