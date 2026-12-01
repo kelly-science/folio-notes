@@ -17,7 +17,8 @@ const paper={hidden:false,getBoundingClientRect:()=>({left:150,top:30,width:400,
 const viewport={...events(),clientWidth:800,clientHeight:600,clientLeft:0,clientTop:0,getBoundingClientRect:()=>({left:0,top:0})};
 const els={present:btn,editor:{hidden:false},paper,viewport};const bg={width:800},ink={width:800};
 const toasts=[];
-const box={console,$:id=>els[id],active:{},bg,ink,laserOpacity:0,laserCanvas:{width:800},toast:s=>toasts.push(s),window:{...events(),open(){if(blocked)return null;popup.closed=false;return popup}},requestAnimationFrame:f=>{let i=++serial;frames.set(i,f);return i},cancelAnimationFrame:i=>frames.delete(i),setInterval:f=>{let i=++serial;intervals.set(i,f);return i},clearInterval:i=>intervals.delete(i)};
+let chromeBottom=0;
+const box={console,document:{querySelector:()=>({getBoundingClientRect:()=>({bottom:chromeBottom})})},$:id=>els[id],active:{},bg,ink,laserOpacity:0,laserCanvas:{width:800},toast:s=>toasts.push(s),window:{...events(),open(){if(blocked)return null;popup.closed=false;return popup}},requestAnimationFrame:f=>{let i=++serial;frames.set(i,f);return i},cancelAnimationFrame:i=>frames.delete(i),setInterval:f=>{let i=++serial;intervals.set(i,f);return i},clearInterval:i=>intervals.delete(i)};
 vm.createContext(box);vm.runInContext(code,box);
 function flush(){for(const [i,f] of [...frames]){frames.delete(i);f()}}
 function draws(){return calls.filter(c=>c[0]==='drawImage')}
@@ -29,6 +30,8 @@ paper.hidden=true;vm.runInContext('schedulePresentation()',box);const count=draw
 paper.hidden=false;box.active=null;vm.runInContext('schedulePresentation()',box);flush();assert.equal(draws().length,count);
 box.active={};vm.runInContext('schedulePresentation()',box);flush();assert.equal(draws().length,count+2);
 box.laserOpacity=.42;vm.runInContext('schedulePresentation()',box);flush();assert.deepEqual(draws().at(-1),['drawImage',box.laserCanvas,225,45,600,1200]);assert.equal(ctx.globalAlpha,1);box.laserOpacity=0;
+// Overlay crops the presentation to the visible area below the editor toolbar.
+chromeBottom=100;viewport.handlers.scroll();flush();assert.deepEqual(draws().at(-1),['drawImage',ink,225,-30,600,1200]);chromeBottom=0;
 doc.handlers.dblclick();assert.ok(doc.fullscreenElement);doc.handlers.dblclick();assert.equal(doc.fullscreenElement,null);
 btn.onclick();assert.equal(popup.closed,true);assert.equal(btn['aria-pressed'],'false');assert.equal(intervals.size,0);
 btn.onclick();popup.closed=true;for(const f of intervals.values())f();assert.equal(btn['aria-pressed'],'false');

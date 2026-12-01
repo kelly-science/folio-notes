@@ -1,4 +1,4 @@
-# Folio Notes · v0.1.7
+# Folio Notes · v0.1.8
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
@@ -110,3 +110,6 @@ The title bar is removed. Tabs scroll horizontally beneath a fixed right-side ac
 
 ## Glass refinements (v0.1.7)
 The tab strip is lighter neutral gray with rounded tabs and a floating frosted-glass action pill. Search, sorting and layout controls are rounded pills. The toolbar back divider and browser-storage helper text in Settings are removed. The laser glyph is redrawn with a symmetric axis; its behavior and timing are unchanged. The floating page navigation uses the original file-plus icon, while the sidebar keeps the orientation-aware dotted page tile. No storage format changes.
+
+## Floating pill tabs (v0.1.8)
+Document tabs and the fixed right action cluster have matching 48 px pill heights (44 px on compact screens). Desktop close and action targets are 44 px, with 40 px on compact screens and 38 px on very narrow screens. The close hover and focus states are circular. The neutral gray translucent tab strip sits over the actual scrolling document, using backdrop blur rather than an opaque simulated glass background. The document starts below the toolbar; scrolling or panning can reveal paper behind the glass. The page fit calculation, sidebar and selection controls account for the overlay, and the external display excludes the covered area. Existing storage and PDF formats are unchanged.

@@ -42,6 +42,11 @@ function schedulePresentation(){
   if(!presentation||presentationFrame)return;
   presentationFrame=requestAnimationFrame(()=>{presentationFrame=0;paintPresentation()});
 }
+// Chrome overlays the real viewport; exclude its covered region from fit and presentation.
+function coveredViewportTop(v){
+  const bar=document.querySelector('.editor .toolbar');
+  return Math.max(0,Math.min(v.clientHeight,(bar?.getBoundingClientRect().bottom??0)-v.getBoundingClientRect().top-v.clientTop));
+}
 function paintPresentation(){
   const p=presentation;if(!p)return;
   try{
@@ -55,10 +60,10 @@ function paintPresentation(){
     // Never expose the library, dialogs or a partly rendered previous PDF page.
     if(!active||$('editor').hidden||$('paper').hidden||!bg.width||!ink.width)return;
     const v=$('viewport'),vr=v.getBoundingClientRect(),pr=$('paper').getBoundingClientRect();
-    const vw=v.clientWidth,vh=v.clientHeight;if(!vw||!vh||!pr.width||!pr.height)return;
+    const covered=coveredViewportTop(v),vw=v.clientWidth,vh=v.clientHeight-covered;if(!vw||!vh||!pr.width||!pr.height)return;
     // Match the editor's visible region, preserving aspect ratio on other screens.
     const scale=Math.min(pw/vw,ph/vh),ox=(pw-vw*scale)/2,oy=(ph-vh*scale)/2;
-    const left=pr.left-vr.left-v.clientLeft,top=pr.top-vr.top-v.clientTop;
+    const left=pr.left-vr.left-v.clientLeft,top=pr.top-vr.top-v.clientTop-covered;
     x.save();x.beginPath();x.rect(ox,oy,vw*scale,vh*scale);x.clip();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     const dx=ox+left*scale,dy=oy+top*scale,dw=pr.width*scale,dh=pr.height*scale;
@@ -155,7 +160,7 @@ function snapshotPage(){let p=currentPage();if(!p||!bg.width||$('paper').hidden)
 function redraw(){const p=currentPage();if(!p)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ink.width,ink.height);ctx.setTransform(ink.width/pageW,0,0,ink.height/pageH,0,0);p.strokes.forEach(s=>drawStroke(ctx,s));if(stroke&&stroke.tool!=='eraser')drawStroke(ctx,stroke);paintSelection();schedulePresentation()}
 function updateToolUI(){$$('[data-tool]').forEach(b=>b.classList.toggle('selected',b.dataset.tool===tool));$('touchMode').classList.toggle('selected',penOnly);$('touchMode').setAttribute('aria-pressed',penOnly);$('penStatus').textContent=penOnly?'Pen only · touch to pan / pinch':'Pen, mouse & touch · pinch to zoom';ink.classList.toggle('draw-touch',!penOnly&&tool!=='hand');ink.classList.toggle('hand',tool==='hand');ink.classList.toggle('lasso',tool==='lasso');ink.classList.toggle('laser',tool==='laser');$('touchMode').title=$('penStatus').textContent+' — toggle pen-only drawing';$('touchMode').setAttribute('aria-label',$('touchMode').title);if(tool!=='lasso')clearSelection();updateSelectionActions()}
 function setFit(){fit=true;zoom=1;displaySize()}
-function displaySize(){const avail=Math.max(150,$('viewport').clientWidth-(innerWidth<600?20:48));const normal=Math.min(avail/pageW,Math.max(150,$('viewport').clientHeight-38)/pageH,1.3);cssScale=normal*zoom;$('paper').style.width=pageW*cssScale+'px';$('paper').style.height=pageH*cssScale+'px';$('zoomLabel').textContent=Math.round(zoom*100)+'%';paintSelection();if(laser.paths.length)queueLaser(true);schedulePresentation()}
+function displaySize(){const avail=Math.max(150,$('viewport').clientWidth-(innerWidth<600?20:48));const normal=Math.min(avail/pageW,Math.max(150,$('viewport').clientHeight-coveredViewportTop($('viewport'))-38)/pageH,1.3);cssScale=normal*zoom;$('paper').style.width=pageW*cssScale+'px';$('paper').style.height=pageH*cssScale+'px';$('zoomLabel').textContent=Math.round(zoom*100)+'%';paintSelection();if(laser.paths.length)queueLaser(true);schedulePresentation()}
 async function renderPage(){let p=currentPage(),r=active;if(!p)return;const token=++renderVersion;clearLaser();clearSelection();resetTouches();stroke=null;pan=null;pageW=p.width;pageH=p.height;displaySize();$('paper').hidden=true;schedulePresentation();$('loadMessage').hidden=false;$('loadMessage').textContent='Loading page…';if(pdfRendering){try{pdfRendering.cancel();await pdfRendering.promise.catch(()=>{})}catch{}pdfRendering=null}if(token!==renderVersion)return;const resolution=Math.min(2.5,Math.max(1.25,cssScale*devicePixelRatio),2600/Math.max(pageW,pageH));bg.width=ink.width=Math.ceil(pageW*resolution);bg.height=ink.height=Math.ceil(pageH*resolution);try{if(r.type==='pdf'){if(pdfId!==r.id||!pdfDoc){const loaded=await loadPDF(r);if(token!==renderVersion){await loaded.destroy();return}if(pdfDoc)await pdfDoc.destroy();pdfDoc=loaded;pdfId=r.id}const pg=await pdfDoc.getPage(pageIndex+1);if(token!==renderVersion)return;const v=pg.getViewport({scale:resolution});pdfRendering=pg.render({canvasContext:bctx,viewport:v});await pdfRendering.promise;pdfRendering=null}else{bctx.setTransform(bg.width/pageW,0,0,bg.height/pageH,0,0);paperDraw(bctx,pageW,pageH,p.paper)}if(token!==renderVersion)return;redraw();$('paper').hidden=false;animatePaper();schedulePresentation();$('loadMessage').hidden=true;if(!p.thumb){snapshotPage();persist(r).catch(()=>{})}renderPageList()}catch(e){if(token===renderVersion){$('loadMessage').textContent='Unable to display page: '+e.message;toast(e.message)}}updateNav()}
 function syncTabInset(){const el=$('tabs');const actions=document.querySelector('.tab-actions');el.style.setProperty('--tab-inset',(actions.offsetWidth+(el.getBoundingClientRect().right-actions.getBoundingClientRect().right)+6)+'px')}
 function revealActiveTab(){const el=$('tabs'),tab=el.querySelector('.tab.active');if(!tab)return;const outer=el.getBoundingClientRect(),box=tab.getBoundingClientRect(),edge=document.querySelector('.tab-actions').getBoundingClientRect().left;if(box.left<outer.left)el.scrollLeft+=box.left-outer.left;else if(box.right>edge)el.scrollLeft+=Math.min(box.right-edge,box.left-outer.left)}
