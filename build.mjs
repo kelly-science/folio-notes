@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 await rm('dist',{recursive:true,force:true});await mkdir('dist/vendor',{recursive:true});
 for(const f of ['index.html','manifest.webmanifest','icons','storage-backup-v0.1.3.js','interactions-v0.1.4.js','laser-v0.1.6.js'])await cp(f,join('dist',f),{recursive:true});
-const appName='app-v0.1.6.js',styleName='style-v0.1.6.css';
+const appName='app-v0.1.7.js',styleName='style-v0.1.7.css';
 await cp('style.css',join('dist',styleName));
 await cp('app.js',join('dist',appName));
 await writeFile('dist/index.html',(await readFile('dist/index.html','utf8')).replace('src="app.js"',`src="${appName}"`).replace('href="style.css"',`href="${styleName}"`));

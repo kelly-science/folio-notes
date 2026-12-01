@@ -1,4 +1,4 @@
-# Folio Notes · v0.1.6
+# Folio Notes · v0.1.7
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
@@ -107,3 +107,6 @@ Validation: the Node regression suite includes laser group hold/fade, pointer ca
 
 ## Compact editor chrome (v0.1.6)
 The title bar is removed. Tabs scroll horizontally beneath a fixed right-side action cluster. Click the active tab name to rename; click an inactive tab name to switch first. The back chevron is fixed at the left of the drawing toolbar. On smaller screens, swipe across the drawing tools or tabs; the saved status becomes a colored dot. Page-add controls show a dotted page outline with a plus and follow the current page orientation. New notebook pages inherit current page dimensions and paper. PDFs retain their original page count. The laser hold is 1.25 seconds and fade is 350 milliseconds.
+
+## Glass refinements (v0.1.7)
+The tab strip is lighter neutral gray with rounded tabs and a floating frosted-glass action pill. Search, sorting and layout controls are rounded pills. The toolbar back divider and browser-storage helper text in Settings are removed. The laser glyph is redrawn with a symmetric axis; its behavior and timing are unchanged. The floating page navigation uses the original file-plus icon, while the sidebar keeps the orientation-aware dotted page tile. No storage format changes.
