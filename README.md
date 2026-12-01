@@ -117,3 +117,14 @@ The tab strip is lighter neutral gray with rounded tabs and a floating frosted-g
 
 ## Floating pill tabs (v0.1.8)
 Document tabs and the fixed right action cluster have matching 48 px pill heights (44 px on compact screens). Desktop close and action targets are 44 px, with 40 px on compact screens and 38 px on very narrow screens. The close hover and focus states are circular. The neutral gray translucent tab strip sits over the actual scrolling document, using backdrop blur rather than an opaque simulated glass background. The document starts below the toolbar; scrolling or panning can reveal paper behind the glass. The page fit calculation, sidebar and selection controls account for the overlay, and the external display excludes the covered area. Existing storage and PDF formats are unchanged.
+
+## v0.1.10 — PDF engine and PWA reliability
+
+- PDF.js 4.10.38, its worker and support files, and pdf-lib are deployed together under `vendor/v0.1.10/`. An engine/worker loading failure receives one retry using fresh URLs. No user PDF leaves the device.
+- Settings (or the editor's document menu) → **PDF diagnostics** checks the actual asset response types and status codes and renders/exports a small independent test PDF. Copy the results if an import still fails.
+- Settings → **Check for updates** displays the running and published release versions. Checks run on startup, focus, reconnect and every five minutes while visible. New workers wait until the user applies the update or all older clients close. Update Now finishes the current stroke, waits for browser storage, and checks configured disk backup before activating/reloading. It will ask you to reconnect or pause a failed disk backup rather than silently discard work. The previous release may need one manual hard refresh to load the new update interface.
+- Navigation uses network-first with an offline fallback. Versioned PDF/app assets use exact release cache keys; explicit retry/diagnostic requests prefer the network. Older cached releases are retained for open older tabs rather than being deleted on activation; this can increase browser cache usage over time. The version manifest is always fetched from the network.
+- The page navigator begins below the entire glass chrome on desktop and compact layouts; the main drawing surface still scrolls behind the glass.
+- CI now checks the versioned files, runs unit tests, then runs a real browser smoke test of PDF import/render/export and offline reopening before deployment. Locally, npm downloads and full browser navigation were unavailable; the unit tests and isolated Chromium layout checks passed. The live smoke test must pass in Actions before this release deploys.
+
+Never use Clear site data to update Folio Notes: it can delete the IndexedDB library. Use the new updater, or a hard refresh, and keep an independent disk backup.

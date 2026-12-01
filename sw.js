@@ -1,5 +1,41 @@
 const CACHE="folio-dev-v1";
-const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.3.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('folio-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;return fetch(e.request)}))});
+const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.3.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.10.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
+const scope=new URL(self.registration.scope);
+const owned=new Set(ASSETS.map(p=>new URL(p,scope).href));
+// Only activate a replacement after the user requests it (or old windows close).
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ try{await cache.addAll(ASSETS.map(p=>new Request(new URL(p,scope),{cache:'reload'})))}catch(error){await caches.delete(CACHE);throw error}
+})()));
+self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')e.waitUntil(self.skipWaiting())});
+// Keep previous caches: another open editor can still require its versioned PDF worker.
+// Remove obsolete Folio caches only when the user explicitly manages browser storage.
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+ const req=e.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+ const relative=url.pathname.slice(scope.pathname.length);
+ // The published version is a live network check, never an offline cache result.
+ if(relative==='version.json'){e.respondWith(fetch(req,{cache:'no-store'}));return}
+ const navigation=req.mode==='navigate';
+ const isVersioned=/^(?:app-v[\d.]+\.js|style-v[\d.]+\.css|vendor\/v[\d.]+\/)/.test(relative);
+ e.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const fallback=async()=>{
+   if(navigation)return (await cache.match(new URL('index.html',scope)))||Response.error();
+   const hit=await cache.match(req);if(hit)return hit;
+   // Exact versioned URL only; never substitute a worker from another release.
+   if(isVersioned)for(const key of await caches.keys()){if(key!==CACHE&&key.startsWith('folio-')){const old=await (await caches.open(key)).match(req);if(old)return old}}
+   return null;
+  };
+  // Immutable release files may use their exact precache entry. Explicit retry URLs
+  // and diagnostics bypass cache-first behavior and go directly to the host.
+  if(isVersioned&&!url.search&&req.cache!=='reload'&&req.cache!=='no-store'){const hit=await fallback();if(hit)return hit}
+  try{
+   const response=await fetch(req,{cache:'no-store'});
+   if(response.ok)return response;
+   if(navigation||response.status>=500){const hit=await fallback();if(hit)return hit}
+   return response;
+  }catch(error){const hit=await fallback();if(hit)return hit;throw error}
+ })());
+});

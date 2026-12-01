@@ -109,3 +109,9 @@
 .tab-strip .tab-actions .save-status[data-tone="warn"]::before{background:#f2b86a}
 .tab-strip .tab-actions .save-status[data-tone="busy"]::before{background:#aab9cb}
 @media(prefers-reduced-motion:reduce){.tab-strip .tab-name.is-overflowing{mask-image:none;-webkit-mask-image:none}.tab-strip .tab-name.is-overflowing .tab-name-text{animation:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+
+/* Desktop sidebar is a flex item; its top offset was ignored for layout.
+   Keep its scroll box below the glass in both desktop and overlay modes. */
+.editor .page-sidebar{position:relative;top:auto;margin-top:calc(var(--chrome-height) + 6px);min-height:0;padding:12px;align-self:stretch}
+@media(max-width:600px){.editor .page-sidebar{position:absolute;top:calc(var(--chrome-height) + 6px);margin-top:0;bottom:0}}
+.release-dialog{width:min(560px,calc(100vw - 28px));max-height:85dvh;overflow:auto}.release-dialog p{overflow-wrap:anywhere}.release-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;padding:12px;background:#151619;border-radius:10px;user-select:text}.release-dialog .dialog-actions{flex-wrap:wrap}.update-banner{position:fixed;right:14px;bottom:76px;z-index:30;background:#1684df;color:white;min-height:38px;padding:8px 14px;border-radius:999px;box-shadow:0 3px 12px #0005}.update-banner:hover{background:#227cc6}
