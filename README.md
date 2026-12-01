@@ -1,4 +1,4 @@
-# Folio Notes · v0.1.5
+# Folio Notes · v0.1.6
 
 A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
@@ -86,7 +86,7 @@ Open **Local Storage & Backup** using the archive icon in the library, the edito
 
 ## Visual & interaction update (v0.1.4)
 
-- **Library:** New is in the header beside Backup. The bottom navigation is a compact horizontal pill. The redundant Documents/count heading and New tile are removed. Drag a document or folder onto another folder to move it. In a folder, drop it onto a breadcrumb (including Documents for the root). A blue outline marks a valid destination. On touch screens, drag using the small six-dot grip; tapping the grip or choosing Move to folder opens the accessible destination picker. Circular folder moves are prevented.
+- **Library:** New is in the header beside Backup. The bottom navigation is a compact horizontal pill. The redundant Documents/count heading and New tile are removed. Drag a document or folder onto another folder to move it. In a folder, drop it onto a breadcrumb (including Documents for the root). A blue outline marks a valid destination. On touch screens, drag directly from the thumbnail; scroll using the surrounding list or grid. Choose Move to folder from the item menu for an accessible alternative. Circular folder moves are prevented.
 - **Transitions:** library/editor and folder navigation, page changes, menus, dialogs, sidebar and toasts have short animations; reduced-motion preferences are respected.
 - **Pinch zoom:** two fingers zoom and pan around the gesture midpoint. One finger pans in pen-only mode. With finger drawing enabled, adding a second finger cancels the unfinished touch stroke and begins a pinch. Pen and mouse strokes stay separate. Zoom is a display transform; it does not change the original PDF or page coordinates.
 - **Colors:** round fixed-size palette buttons plus the rainbow-ring custom color control (browser color picker). The last custom color is remembered.
@@ -101,6 +101,9 @@ Run `npm test` for presentation, backup storage, backup controller and geometry 
 
 The zoom buttons are grouped tightly. Page thumbnails, previous/next, direct page jump and the notebook add-page glyph are now in the floating frosted-glass pill at the lower left. PDFs retain fixed page counts. The pen-only status is available from the stylus toggle.
 
-Select the red laser tool and draw with your pen or mouse. Lift the pen for up to 2.5 seconds to add more marks to the same group. Every new stroke restarts the hold interval when released; the complete group then fades over 0.85 seconds. A new stroke during the fade starts a fresh group. Switching pages or leaving the editor clears the temporary marks. The external display mirrors the laser, but the marks never enter document records, undo history, thumbnails, PDF exports or backups. Finger drawing follows the existing pen-only setting.
+Select the red laser tool and draw with your pen or mouse. Lift the pen for up to 1.25 seconds to add more marks to the same group. Every new stroke restarts the hold interval when released; the complete group then fades over 0.35 seconds. A new stroke during the fade starts a fresh group. Switching pages or leaving the editor clears the temporary marks. The external display mirrors the laser, but the marks never enter document records, undo history, thumbnails, PDF exports or backups. Finger drawing follows the existing pen-only setting.
 
 Validation: the Node regression suite includes laser group hold/fade, pointer cancel, transient ink isolation and presentation compositing tests. HTML control wiring and JavaScript syntax were checked. Browser navigation in the test environment was blocked by administrator policy; physical stylus, live visual layout and external monitor tests remain to be performed. GitHub Actions installs and bundles PDF dependencies on deployment.
+
+## Compact editor chrome (v0.1.6)
+The title bar is removed. Tabs scroll horizontally beneath a fixed right-side action cluster. Click the active tab name to rename; click an inactive tab name to switch first. The back chevron is fixed at the left of the drawing toolbar. On smaller screens, swipe across the drawing tools or tabs; the saved status becomes a colored dot. Page-add controls show a dotted page outline with a plus and follow the current page orientation. New notebook pages inherit current page dimensions and paper. PDFs retain their original page count. The laser hold is 1.25 seconds and fade is 350 milliseconds.
