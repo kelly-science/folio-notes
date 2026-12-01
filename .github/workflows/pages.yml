@@ -27,9 +27,11 @@ jobs:
           test -s dist/vendor/pdf.compat.mjs
           test -s dist/vendor/pdf.worker.compat.mjs
           test -s dist/vendor/pdf-lib.mjs
-          test -s dist/app-v0.1.2.js
-          grep -q app-v0.1.2.js dist/index.html
+          test -s dist/app-v0.1.3.js
+          grep -q app-v0.1.3.js dist/index.html
           grep -q vendor/pdf.compat.mjs dist/sw.js
+          test -s dist/storage-backup-v0.1.3.js
+          grep -q storage-backup-v0.1.3.js dist/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
