@@ -1,6 +1,6 @@
-# Folio Notes · v0.1.0
+# Folio Notes · v0.1.1
 
-A dark local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
+A dark, Goodnotes-inspired, local-first notebook and PDF annotation PWA designed for ChromeOS, tablets, and desktop browsers. The app name is provisional. No account or server is required for documents. GitHub Pages serves only the application code, not your files.
 
 ## Publish with GitHub Pages
 
@@ -48,12 +48,22 @@ Visit `http://localhost:8080/`. Use the built `dist/` directory, not the source 
 - Annotated PDF export uses PDF-lib 1.17.1. Export flattens pages into raster images at up to 2x PDF point resolution, so searchable/selectable original text is not retained in exports. Original PDF remains downloadable separately. Password-protected PDFs are not supported in this initial release.
 - PWA manifest and service worker precache the built app and PDF dependencies. First visit must be online and caching must finish before offline use. Changes to deployment receive a content-hashed cache version.
 
+## External display / presentation mode (v0.1.1)
+
+1. Open a notebook or PDF. Click the monitor icon in the editor header (also available in Document options).
+2. Drag the new, read-only window onto the extended external display.
+3. Double-click the presentation surface or press **F** while the presentation window is focused to enter fullscreen. Escape exits fullscreen. Browser/OS fullscreen controls are a fallback when the API is unavailable.
+4. Return focus to the main editor and write normally. The audience sees the same visible page area, in-progress pen strokes, erasing, undo/redo, page/tab changes, pan and zoom. The presentation scales proportionally with the window; different aspect ratios may leave empty margins.
+5. Click the highlighted monitor icon to stop, or close the presentation window. Returning to the document library blanks the audience view; opening another document resumes it. Reloading or closing the editor closes the presentation.
+
+The popup is local and uses the existing rendered paper and ink canvases, so it requires no screen-capture permission, network connection, separate PDF rendering, or additional database. It never shows library thumbnails, dialog boxes, menus or editor toolbars. Browser or device policies may retain a title/address bar in normal window mode, prevent popups, or prevent fullscreen. Extend rather than mirror the physical displays for independent windows. The app does not automatically move windows to a specific monitor.
+
 ## Storage and school use
 
 No user data is sent to GitHub by this app. The site is public but the library is local to the browser profile and origin. Clearing site data, switching profiles, school-managed session resets, storage eviction, or moving to a different URL may remove access. Export backups regularly. For student use, confirm district policies and test storage persistence and install permissions on managed Chromebooks. No cloud sync, accounts, collaborative editing, handwriting recognition, lasso, pinch zoom, or teacher dashboard yet. The app does not claim compliance certification.
 
 ## Validation and next steps
 
-Source JavaScript syntax checks passed. Browser execution and npm installation were blocked in the authoring environment, so actual PDF rendering/export, PWA installation, offline caching, and pen hardware behavior have not been verified. Test these before classroom deployment. Recommended acceptance sequence: create folder, create notebook, draw and undo, reload, import multi-page PDF, annotate page 2 with active pen, check finger panning and palm behavior, export and open PDF, install PWA, disconnect network, reopen, export/restore backup. Test large PDFs and district-managed Chromebook policies. GitHub Actions builds the dependencies on deployment.
+Source JavaScript syntax checks and presentation controller unit tests (`npm test`) passed. Tests cover canvas composition, coalesced updates, scroll geometry, resize, privacy blanking, fullscreen request dispatch, popup close and blocked-popup handling using mocked browser APIs. Actual browser execution was blocked by environment policy, and PDF dependencies were not installed; real popup/fullscreen behavior, physical monitors, PDF rendering/export, PWA installation, offline caching, and pen hardware behavior have not been verified. Test these before classroom deployment. Recommended acceptance sequence: create folder, create notebook, draw and undo, reload, import multi-page PDF, annotate page 2 with active pen, check finger panning and palm behavior, export and open PDF, install PWA, disconnect network, reopen, export/restore backup. Test large PDFs and district-managed Chromebook policies. GitHub Actions builds the dependencies on deployment.
 
 Libraries: [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0); [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT). Third-party licenses are copied into the built site.
