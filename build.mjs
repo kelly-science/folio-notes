@@ -1,0 +1,12 @@
+import {cp,mkdir,rm,readdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+await rm('dist',{recursive:true,force:true});await mkdir('dist/vendor',{recursive:true});
+for(const f of ['index.html','style.css','app.js','manifest.webmanifest','icons'])await cp(f,join('dist',f),{recursive:true});
+for(const f of ['pdf.mjs','pdf.worker.mjs'])await cp('node_modules/pdfjs-dist/build/'+f,'dist/vendor/'+f);
+for(const f of ['cmaps','standard_fonts','wasm']){try{await cp('node_modules/pdfjs-dist/'+f,'dist/vendor/'+f,{recursive:true})}catch(e){if(e.code!=='ENOENT')throw e}}
+await cp('node_modules/pdf-lib/dist/pdf-lib.esm.min.js','dist/vendor/pdf-lib.mjs');
+await cp('node_modules/pdfjs-dist/LICENSE','dist/vendor/pdfjs-LICENSE');await cp('node_modules/pdf-lib/LICENSE.md','dist/vendor/pdf-lib-LICENSE.md').catch(async()=>cp('node_modules/pdf-lib/LICENSE','dist/vendor/pdf-lib-LICENSE'));
+async function walk(dir){let out=[];for(const d of await readdir(dir,{withFileTypes:true})){const p=join(dir,d.name);if(d.isDirectory())out.push(...await walk(p));else out.push(p.replace(/^dist\//,''))}return out}
+const assets=(await walk('dist')).sort();const hash=createHash('sha256');for(const f of assets)hash.update(await readFile(join('dist',f)));let sw=await readFile('sw.js','utf8');sw=sw.replace('"folio-dev-v1"',JSON.stringify('folio-'+hash.digest('hex').slice(0,12))).replace('/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"]',JSON.stringify(['./',...assets.map(f=>'./'+f)]));await writeFile('dist/sw.js',sw);await writeFile('dist/.nojekyll','');console.log(`Built ${assets.length} offline assets in dist/`);
