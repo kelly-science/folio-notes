@@ -1,5 +1,5 @@
 const CACHE="folio-dev-v1";
-const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.3.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.11.js","./rendering-v0.1.11.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
+const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.3.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.12.js","./rendering-v0.1.11.js","./ink-v0.1.12.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
 const scope=new URL(self.registration.scope);
 const owned=new Set(ASSETS.map(p=>new URL(p,scope).href));
 // Only activate a replacement after the user requests it (or old windows close).
@@ -18,7 +18,7 @@ self.addEventListener('fetch',e=>{
  // The published version is a live network check, never an offline cache result.
  if(relative==='version.json'){e.respondWith(fetch(req,{cache:'no-store'}));return}
  const navigation=req.mode==='navigate';
- const isVersioned=/^(?:app-v[\d.]+\.js|style-v[\d.]+\.css|vendor\/v[\d.]+\/)/.test(relative);
+ const isVersioned=/^(?:app-v[\d.]+\.js|ink-v[\d.]+\.js|reliability-v[\d.]+\.js|style-v[\d.]+\.css|vendor\/v[\d.]+\/)/.test(relative);
  e.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   const fallback=async()=>{
