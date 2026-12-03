@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.12.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.13.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -14,6 +14,17 @@ try{
  browser=await chromium.launch({channel:'chrome',headless:true});
  const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce',acceptDownloads:true});const page=await context.newPage();page.setDefaultTimeout(30000);
  await page.goto(`http://127.0.0.1:${server.address().port}${prefix}`);await page.locator('#new').waitFor();
+ // Real Canvas2D checks for the textured brush, with no PDF dependency.
+ const grainResult=await page.evaluate(async version=>{
+  const {drawStyledInk,PENCIL_BRUSH}=await import(`./ink-v${version}.js`);
+  const c=document.createElement('canvas');c.width=640;c.height=160;const x=c.getContext('2d');
+  function render(pressure,opacity,brush=PENCIL_BRUSH,count=1,scale=4){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(scale,scale);const s={tool:'pencil',brush,color:'#1a72dd',width:12,opacity,pressure:true,points:[{x:10,y:20,p:pressure},{x:145,y:20,p:pressure}]};for(let i=0;i<count;i++)drawStyledInk(x,s);return x.getImageData(0,0,c.width,c.height).data}
+  const center=(data,scale=4)=>{const a=[];for(let y=19*scale;y<21*scale;y++)for(let i=20*scale;i<140*scale;i++)a.push(data[(y*c.width+i)*4+3]);return a};
+  const mean=a=>a.reduce((n,v)=>n+v,0)/a.length;
+  const strong=render(.9,.8),again=render(.9,.8),light=render(.15,.8),low=render(.9,.3),layered=render(.9,.8,PENCIL_BRUSH,2),legacy=render(.9,.8,'legacy');
+  return {levels:new Set(center(strong)).size,legacyLevels:new Set(center(legacy)).size,stable:strong.every((v,i)=>v===again[i]),pressure:mean(center(strong))>mean(center(light)),opacity:mean(center(strong))>mean(center(low)),layering:mean(center(layered))>mean(center(strong)),max:Math.max(...center(strong)),zoomLevels:new Set(center(render(.9,.8,PENCIL_BRUSH,1,2),2)).size};
+ },VERSION);
+ assert.ok(grainResult.levels>20&&grainResult.legacyLevels===1&&grainResult.stable&&grainResult.pressure&&grainResult.opacity&&grainResult.layering&&grainResult.max<=205&&grainResult.zoomLevels>10,JSON.stringify(grainResult));
  await page.locator('#pdfInput').setInputFiles({name:'PDF-smoke.pdf',mimeType:'application/pdf',buffer:Buffer.from(samplePDF())});
  const doc=page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'});await doc.waitFor();await doc.click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);
  await page.locator('#pages').click();await page.locator('#pageList .page-link').first().waitFor();
@@ -42,7 +53,7 @@ try{
  await page.locator('[data-tool=highlighter]').click();await page.locator('#inkOptions').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.65);
  await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
  const saved=await page.evaluate(()=>new Promise((resolve,reject)=>{const o=indexedDB.open('folio-notes-v1',2);o.onsuccess=()=>{const r=o.result.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{resolve(r.result.find(x=>x.name.includes('PDF-smoke')).pages[0].strokes);o.result.close()};r.onerror=reject};o.onerror=reject}));
- assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
+ assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v1');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
  await page.locator('#editorMenu').click();await page.getByRole('button',{name:'PDF diagnostics',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#pdfDiagnosticResult').textContent.includes('PDF export test:'));const diagnostics=await page.locator('#pdfDiagnosticResult').innerText();assert.match(diagnostics,/PDF render test: passed/);assert.match(diagnostics,/PDF export test: passed/);assert.match(diagnostics,new RegExp('App: '+VERSION.replaceAll('.','\\.')));await page.locator('#pdfDiagnosticClose').click();
  const download=page.waitForEvent('download');await page.locator('#export').click();const result=await download;assert.ok(result.suggestedFilename().endsWith('.pdf'));
  // Ensure installation completes and the PDF can reopen offline, from IndexedDB.

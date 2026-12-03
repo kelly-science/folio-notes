@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay} from '../ink-v0.1.12.js';
+import {BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay} from '../ink-v0.1.13.js';
 const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const code=source.slice(source.indexOf('let backupConfig=null'),source.indexOf('// Library navigation and pointer-based drag/drop'));
 const elements=new Map(),timers=new Map(),events={},messages=[];let timerId=0,permission='granted',config=null,picked=0,permissionRequests=0,writeCalls=0,committed=[{id:'note',type:'note'}],delay=null;
