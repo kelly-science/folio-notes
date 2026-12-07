@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.13.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.14.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -16,7 +16,7 @@ try{
  await page.goto(`http://127.0.0.1:${server.address().port}${prefix}`);await page.locator('#new').waitFor();
  // Real Canvas2D checks for the textured brush, with no PDF dependency.
  const grainResult=await page.evaluate(async version=>{
-  const {drawStyledInk,PENCIL_BRUSH}=await import(`./ink-v${version}.js`);
+  const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.14.js');
   const c=document.createElement('canvas');c.width=640;c.height=160;const x=c.getContext('2d');
   function render(pressure,opacity,brush=PENCIL_BRUSH,count=1,scale=4){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(scale,scale);const s={tool:'pencil',brush,color:'#1a72dd',width:12,opacity,pressure:true,points:[{x:10,y:20,p:pressure},{x:145,y:20,p:pressure}]};for(let i=0;i<count;i++)drawStyledInk(x,s);return x.getImageData(0,0,c.width,c.height).data}
   const center=(data,scale=4)=>{const a=[];for(let y=19*scale;y<21*scale;y++)for(let i=20*scale;i<140*scale;i++)a.push(data[(y*c.width+i)*4+3]);return a};
@@ -25,6 +25,30 @@ try{
   return {levels:new Set(center(strong)).size,legacyLevels:new Set(center(legacy)).size,stable:strong.every((v,i)=>v===again[i]),pressure:mean(center(strong))>mean(center(light)),opacity:mean(center(strong))>mean(center(low)),layering:mean(center(layered))>mean(center(strong)),max:Math.max(...center(strong)),zoomLevels:new Set(center(render(.9,.8,PENCIL_BRUSH,1,2),2)).size};
  },VERSION);
  assert.ok(grainResult.levels>20&&grainResult.legacyLevels===1&&grainResult.stable&&grainResult.pressure&&grainResult.opacity&&grainResult.layering&&grainResult.max<=205&&grainResult.zoomLevels>10,JSON.stringify(grainResult));
+ // Actual Canvas2D comparison of incremental ink, live layer and a native-resolution viewport cache.
+ const cacheResult=await page.evaluate(async()=>{
+  const {CommittedInkCache,LiveInkLayer}=await import('./ink-cache-v0.1.14.js');
+  const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.14.js');
+  const make=()=>{const c=document.createElement('canvas');c.width=800;c.height=600;return c};
+  const a=make(),b=make(),l=make(),projector=make();let calls=0;
+  const draw=(c,s)=>{calls++;drawStyledInk(c,s)},all=(c,ss)=>ss.forEach(s=>draw(c,s));
+  const pg={width:400,height:300,strokes:[]},cache=new CommittedInkCache(a,draw,all),live=new LiveInkLayer(l,draw),projection=new CommittedInkCache(projector,draw,all);
+  cache.sync(pg,800,600);for(let j=0;j<100;j++){pg.strokes.push({tool:'pencil',brush:PENCIL_BRUSH,color:'#156add',width:5,opacity:.65,pressure:true,points:Array.from({length:50},(_,i)=>({x:20+i*3,y:10+j*2+Math.sin(i/3)*3,p:.5}))});cache.sync(pg,800,600)}
+  const ctx=b.getContext('2d');ctx.scale(2,2);all(ctx,pg.strokes);const pixels=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  const pa=pixels(a),pb=pixels(b),equal=pa.every((v,i)=>v===pb[i]);
+  const view={sx:4,sy:4,tx:-200,ty:-100};projection.sync(pg,800,600,view);calls=0;
+  const pen={tool:'pen',tip:'round',ink:'fountain',color:'#111111',width:3,points:[{x:100,y:250,p:.5}]};
+  for(let i=0;i<60;i++){pen.points.push({x:100+i,y:250,p:.5});cache.sync(pg,800,600);projection.sync(pg,800,600,view);live.paint(pg,pen,800,600)}
+  const liveCalls=calls,pixel=(c,x,y)=>c.getContext('2d').getImageData(x,y,1,1).data[3],liveVisible=pixel(l,220,500)>0&&pixel(a,220,500)===0;
+  pg.strokes.push(pen);cache.sync(pg,800,600);live.paint(pg,null,800,600);const committedVisible=pixel(a,220,500)>0&&pixel(l,220,500)===0;
+  pg.strokes.pop();cache.sync(pg,800,600);const undo=pixel(a,220,500)===0;pg.strokes.push(pen);cache.sync(pg,800,600);const redo=pixel(a,220,500)>0;cache.sync(pg,1200,900);const zoom=pixel(a,330,750)>0;
+  // Incremental active-pencil Path2D must match a normal vector rendering exactly.
+  const p1=make(),p2=make(),s={...pg.strokes[0],id:1,before:[],points:[]};const x=p1.getContext('2d'),y=p2.getContext('2d');x.scale(2,2);y.scale(2,2);
+  for(const pt of pg.strokes[0].points){s.points.push(pt);x.clearRect(0,0,400,300);drawStyledInk(x,s)}drawStyledInk(y,pg.strokes[0]);const r=pixels(p1),q=pixels(p2),pathEqual=r.every((v,i)=>v===q[i]);
+  return {equal,liveVisible,committedVisible,undo,redo,zoom,liveCalls,pathEqual};
+ });
+ assert.ok(cacheResult.equal&&cacheResult.liveVisible&&cacheResult.committedVisible&&cacheResult.undo&&cacheResult.redo&&cacheResult.zoom&&cacheResult.liveCalls===60&&cacheResult.pathEqual,JSON.stringify(cacheResult));
+
  await page.locator('#pdfInput').setInputFiles({name:'PDF-smoke.pdf',mimeType:'application/pdf',buffer:Buffer.from(samplePDF())});
  const doc=page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'});await doc.waitFor();await doc.click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);
  await page.locator('#pages').click();await page.locator('#pageList .page-link').first().waitFor();
@@ -38,7 +62,9 @@ try{
  await page.waitForTimeout(200);
  const surface=page.locator('#inkCanvas'),rect=await surface.boundingBox();
  const x=rect.x+rect.width*.25,y=rect.y+rect.height*.25;
- await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y+20,{steps:8});await page.mouse.up();
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y+20,{steps:8});
+ await page.waitForFunction(()=>{const c=document.getElementById('liveInkCanvas');return c.width>1&&c.getContext('2d').getImageData(Math.round(c.width*.25),Math.round(c.height*.25),1,1).data[3]>0});
+ await page.mouse.up();
  const sample=()=>page.evaluate(()=>{const c=document.querySelector('#inkCanvas');return {width:c.width,alpha:c.getContext('2d').getImageData(Math.round(c.width*.25),Math.round(c.height*.25),1,1).data[3]}});
  const initial=await sample();assert.ok(initial.alpha>0);
  for(let i=0;i<5;i++)await page.locator('#zoomIn').click();

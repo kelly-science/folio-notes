@@ -153,3 +153,15 @@ Never use Clear site data to update Folio Notes: it can delete the IndexedDB lib
 - Grain is generated procedurally in page coordinates from small reusable patterns, with bounded color caches. No external assets, random flicker or per-stroke bitmap data. Existing v0.1.12 pencil marks without the brush flag retain the smooth rendering they were created with. Ordinary pen and highlighter marks are unchanged.
 - The same renderer is used for the live page, options preview, projection, thumbnails and PDF export. Selection transforms and backup preserve the brush marker with the other editable stroke data. Existing save timings and database schema are unchanged.
 - Validation: nine Node regression suites and isolated real Chromium canvas checks for textured vs. legacy strokes, repeatability, pressure, opacity, overlapping strokes and zoom. The browser deployment smoke test now checks the real grain renderer and stored brush flag. Full PDF/PWA deployment and physical pen latency require verification on the target device.
+
+
+## v0.1.14 — Ink Rendering & Performance
+
+- Completed ink is cached at the current page resolution; new strokes render in a separate live layer and are appended once committed.
+- Active textured pencil geometry is extended incrementally using Path2D where available; grain and opacity stay unchanged.
+- Projection caches the visible page region at destination resolution; scroll, zoom, resize, and edits invalidate it when necessary.
+- Undo snapshots share immutable stroke objects rather than copying every point. Eraser hit testing rejects distant strokes using cached bounds.
+- Live ink clears only its previous bounds, exact duplicate samples are skipped, and the original save/backup throttling is retained.
+- Erasing or moving existing ink still rebuilds the committed layer when the content changes; no document format migration is required.
+
+Run `npm test` for ten automated suites. The deployment workflow also runs the full PDF/PWA browser smoke test, including pixel-equivalence and live-ink cache checks. Hardware stylus and projector performance require device testing.

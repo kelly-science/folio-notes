@@ -154,3 +154,6 @@
 .ink-settings .ink-field{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;color:var(--fg)}
 .ink-settings .ink-field[hidden]{display:none}.ink-field output{font-variant-numeric:tabular-nums;color:#98c8f2;font-size:13px}.ink-field input[type=range],.ink-field select{width:100%;accent-color:#43a8f6}
 .ink-settings .ink-smart{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:16px 0}.ink-smart small{display:block;color:#b4b6bd;font-size:12px;line-height:1.4;margin-top:4px}.ink-smart input{flex:none;accent-color:#43a8f6;width:20px;height:20px}
+
+/* Live ink above completed ink; all pointer input stays on inkCanvas. */
+.paper canvas#liveInkCanvas{pointer-events:none;z-index:1}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {inkDimensions,paintProjectedPage} from '../rendering-v0.1.11.js';
+import {inkDimensions,paintProjectedPage} from '../rendering-v0.1.14.js';
 import {readFileSync} from 'node:fs';
 const initial=inkDimensions(595,842,.8,1),zoomed=inkDimensions(595,842,3.2,1);
 assert.ok(zoomed.width>initial.width*2);assert.ok(zoomed.width>=1903);assert.ok(zoomed.height>=2694);

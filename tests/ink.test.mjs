@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,grainCoverage,PENCIL_BRUSH} from '../ink-v0.1.13.js';
+import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,grainCoverage,PENCIL_BRUSH} from '../ink-v0.1.14.js';
 const point=(x,y,p=.5)=>({x,y,p});
 const sample=(vertices,n=15)=>vertices.slice(1).flatMap((q,i)=>Array.from({length:n},(_,j)=>point(vertices[i][0]+(q[0]-vertices[i][0])*j/n,vertices[i][1]+(q[1]-vertices[i][1])*j/n))).concat([point(...vertices.at(-1))]);
 const rect=sample([[0,0],[100,1],[101,70],[0,70],[0,0]]),tri=sample([[20,0],[110,80],[0,80],[20,0]]),ellipse=Array.from({length:81},(_,i)=>point(100+60*Math.cos(i*Math.PI/40),100+35*Math.sin(i*Math.PI/40))),circle=Array.from({length:81},(_,i)=>point(100+40*Math.cos(i*Math.PI/40),100+40*Math.sin(i*Math.PI/40)));
