@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {VERSION, PDF_VERSION, PDF_LIB_VERSION, VENDOR} from '../reliability-v0.1.15.js';
+import {VERSION, PDF_VERSION, PDF_LIB_VERSION, VENDOR} from '../reliability-v0.1.16.js';
 const names=['pdf.compat.mjs','pdf.worker.compat.mjs','pdf-lib.mjs'];
 export async function verifyPublished(base, fetcher=fetch){
  const root=new URL(base.endsWith('/')?base:base+'/');

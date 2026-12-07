@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.15.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.16.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -16,7 +16,7 @@ try{
  await page.goto(`http://127.0.0.1:${server.address().port}${prefix}`);await page.locator('#new').waitFor();
  // Real Canvas2D checks for the textured brush, with no PDF dependency.
  const grainResult=await page.evaluate(async version=>{
-  const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.14.js');
+  const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.16.js');
   const c=document.createElement('canvas');c.width=640;c.height=160;const x=c.getContext('2d');
   function render(pressure,opacity,brush=PENCIL_BRUSH,count=1,scale=4){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(scale,scale);const s={tool:'pencil',brush,color:'#1a72dd',width:12,opacity,pressure:true,points:[{x:10,y:20,p:pressure},{x:145,y:20,p:pressure}]};for(let i=0;i<count;i++)drawStyledInk(x,s);return x.getImageData(0,0,c.width,c.height).data}
   const center=(data,scale=4)=>{const a=[];for(let y=19*scale;y<21*scale;y++)for(let i=20*scale;i<140*scale;i++)a.push(data[(y*c.width+i)*4+3]);return a};
@@ -25,10 +25,12 @@ try{
   return {levels:new Set(center(strong)).size,legacyLevels:new Set(center(legacy)).size,stable:strong.every((v,i)=>v===again[i]),pressure:mean(center(strong))>mean(center(light)),opacity:mean(center(strong))>mean(center(low)),layering:mean(center(layered))>mean(center(strong)),max:Math.max(...center(strong)),zoomLevels:new Set(center(render(.9,.8,PENCIL_BRUSH,1,2),2)).size};
  },VERSION);
  assert.ok(grainResult.levels>20&&grainResult.legacyLevels===1&&grainResult.stable&&grainResult.pressure&&grainResult.opacity&&grainResult.layering&&grainResult.max<=205&&grainResult.zoomLevels>10,JSON.stringify(grainResult));
+ // Within a single stroke, pressure must change the actual pigment opacity, not just width.
+ const pressureRamp=await page.evaluate(async()=>{const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.16.js');const c=document.createElement('canvas');c.width=640;c.height=160;const x=c.getContext('2d');x.scale(4,4);drawStyledInk(x,{tool:'pencil',brush:PENCIL_BRUSH,color:'#1a72dd',width:12,opacity:.8,pressure:true,points:[{x:10,y:20,p:.04},{x:145,y:20,p:1}]});const data=x.getImageData(0,0,640,160).data;const mean=(a,b)=>{let sum=0,n=0;for(let y=76;y<84;y++)for(let i=a*4;i<b*4;i++){sum+=data[(y*640+i)*4+3];n++}return sum/n};return {light:mean(20,40),dark:mean(115,135)}});assert.ok(pressureRamp.dark>pressureRamp.light*1.5,JSON.stringify(pressureRamp));
  // Actual Canvas2D comparison of incremental ink, live layer and a native-resolution viewport cache.
  const cacheResult=await page.evaluate(async()=>{
   const {CommittedInkCache,LiveInkLayer}=await import('./ink-cache-v0.1.14.js');
-  const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.14.js');
+  const {drawStyledInk,PENCIL_BRUSH}=await import('./ink-v0.1.16.js');
   const make=()=>{const c=document.createElement('canvas');c.width=800;c.height=600;return c};
   const a=make(),b=make(),l=make(),projector=make();let calls=0;
   const draw=(c,s)=>{calls++;drawStyledInk(c,s)},all=(c,ss)=>ss.forEach(s=>draw(c,s));
@@ -79,7 +81,12 @@ try{
  await page.locator('[data-tool=highlighter]').click();await page.locator('#inkOptions').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.65);
  await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
  const saved=await page.evaluate(()=>new Promise((resolve,reject)=>{const o=indexedDB.open('folio-notes-v1',2);o.onsuccess=()=>{const r=o.result.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{resolve(r.result.find(x=>x.name.includes('PDF-smoke')).pages[0].strokes);o.result.close()};r.onerror=reject};o.onerror=reject}));
- assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v1');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
+ assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v2');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
+ // Eraser settings use page-space diameter and a UI-only circular footprint.
+ await page.locator('[data-tool=eraser]').click();await page.locator('#inkOptions').click();await page.locator('#inkWidth').evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();
+ const er=await surface.boundingBox();await page.mouse.move(er.x+er.width*.25,er.y+er.height*.25);await page.locator('#eraserCursor').waitFor({state:'visible'});const footprint=await page.locator('#eraserCursor').boundingBox();assert.ok(Math.abs(footprint.width-er.width*.4)<1&&Math.abs(footprint.height-er.height*.4)<1);assert.ok(Math.abs(footprint.x+footprint.width/2-(er.x+er.width*.25))<1);
+ assert.ok((await sample()).alpha>0);await page.mouse.down();await page.mouse.up();assert.equal((await sample()).alpha,0);await page.locator('#undo').click();assert.ok((await sample()).alpha>0);
+ await page.locator('[data-tool=pen]').click();assert.ok(await page.locator('#eraserCursor').isHidden());
  await page.locator('#editorMenu').click();await page.getByRole('button',{name:'PDF diagnostics',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#pdfDiagnosticResult').textContent.includes('PDF export test:'));const diagnostics=await page.locator('#pdfDiagnosticResult').innerText();assert.match(diagnostics,/PDF render test: passed/);assert.match(diagnostics,/PDF export test: passed/);assert.match(diagnostics,new RegExp('App: '+VERSION.replaceAll('.','\\.')));await page.locator('#pdfDiagnosticClose').click();
  const download=page.waitForEvent('download');await page.locator('#export').click();const result=await download;assert.ok(result.suggestedFilename().endsWith('.pdf'));
  // Ensure installation completes and the PDF can reopen offline, from IndexedDB.

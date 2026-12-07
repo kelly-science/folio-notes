@@ -171,3 +171,6 @@ Run `npm test` for ten automated suites. The deployment workflow also runs the f
 PDF dependencies now use a stable, dependency-versioned directory (`vendor/pdfjs-4.10.38-pdflib-1.17.1/`) instead of changing URLs on every app update. The build also publishes the v0.1.14 PDF directory for online compatibility with that release. GitHub Actions checks the public deployed index, release manifest, module HTTP status, JavaScript MIME types and SHA-256 hashes after deployment. Settings → PDF diagnostics reports the published build and dependency directory.
 
 **GitHub Pages must use Settings → Pages → Build and deployment → Source → GitHub Actions.** Branch deployment serves raw files, which do not include generated PDF libraries or the release manifest. A successful source push alone is not sufficient. Do not clear browser site data to troubleshoot missing hosted modules. No changes to notebooks, backups, or rendering behavior are required.
+
+## v0.1.16 — Pressure pencil & eraser
+New grain-v2 pencil strokes vary pigment strength with sampled pen pressure; earlier grain-v1 strokes retain their original appearance. Select Eraser then Ink Options to set a 4–80 point diameter (default 20). The circle follows the same document-space diameter as whole-stroke erasing, including hardware erasers; photos remain protected. PDF dependency URLs remain stable.

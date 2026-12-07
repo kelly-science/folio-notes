@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readInkSettings,pressureSegment,pencilPressure,eraserDiameter,eraserFootprint,eraseStrokeHit,PENCIL_BRUSH,LEGACY_PENCIL_BRUSH} from '../ink-v0.1.16.js';
+const p=(x,y,pressure=.5)=>({x,y,p:pressure});
+assert.equal(PENCIL_BRUSH,'grain-v2');assert.equal(LEGACY_PENCIL_BRUSH,'grain-v1');assert.equal(pencilPressure(p(0,0,0)),0);
+assert.equal(pressureSegment(p(0,0,.1),p(100,0,.2),.5),null);
+const ascending=pressureSegment(p(0,0,0),p(100,0,1),.5);assert.deepEqual(ascending,[p(50,0,.5),p(100,0,1)]);
+assert.deepEqual(pressureSegment(p(0,0,1),p(100,0,0),.5),[p(0,0,1),p(50,0,.5)]);
+assert.equal(readInkSettings(null).eraser.width,20);assert.equal(readInkSettings({eraser:{width:500}}).eraser.width,80);assert.equal(readInkSettings({eraser:{width:0}}).eraser.width,4);assert.equal(eraserDiameter(NaN),20);
+const f=eraserFootprint(p(100,200),40,400,800);assert.deepEqual(f,{left:25,top:25,width:10,height:5});for(const z of [.5,1,3,4])assert.equal(f.width/100*400*z,40*z);
+const pen={tool:'pen',width:4,points:[p(10,50),p(100,50)]};const hit=(s,x,y,d=20)=>eraseStrokeHit(s,p(x,y),p(x,y),d);
+assert.ok(hit(pen,55,62));assert.ok(!hit(pen,55,62.01));assert.ok(!hit(pen,55,58,4));assert.ok(hit(pen,55,58,16));assert.ok(eraseStrokeHit(pen,p(55,0),p(55,100),4));assert.ok(!eraseStrokeHit(pen,p(110,0),p(110,100),4));
+const dot={tool:'pen',width:4,points:[p(40,40)]};assert.ok(hit(dot,40,52));assert.ok(!hit(dot,40,52.01));
+const rect={tool:'rect',width:2,points:[p(0,0),p(100,100)]};assert.ok(!hit(rect,50,50));assert.ok(hit(rect,50,10));
+const highlight={tool:'highlighter',width:4,tip:'chisel',points:[p(10,50),p(100,50)]};assert.ok(hit(highlight,55,56,4));assert.ok(!hit(highlight,55,70,4));assert.ok(!hit({...pen,tool:'photo'},55,50));
+console.log('PASS: pressure-band interpolation, legacy brush identifiers, persistent eraser diameter limits, zoom footprint, stroke boundaries, swept erasing, shapes, chisel and protected photos.');

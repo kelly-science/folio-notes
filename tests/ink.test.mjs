@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,grainCoverage,PENCIL_BRUSH} from '../ink-v0.1.14.js';
+import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,grainCoverage,PENCIL_BRUSH} from '../ink-v0.1.16.js';
 const point=(x,y,p=.5)=>({x,y,p});
 const sample=(vertices,n=15)=>vertices.slice(1).flatMap((q,i)=>Array.from({length:n},(_,j)=>point(vertices[i][0]+(q[0]-vertices[i][0])*j/n,vertices[i][1]+(q[1]-vertices[i][1])*j/n))).concat([point(...vertices.at(-1))]);
 const rect=sample([[0,0],[100,1],[101,70],[0,70],[0,0]]),tri=sample([[20,0],[110,80],[0,80],[20,0]]),ellipse=Array.from({length:81},(_,i)=>point(100+60*Math.cos(i*Math.PI/40),100+35*Math.sin(i*Math.PI/40))),circle=Array.from({length:81},(_,i)=>point(100+40*Math.cos(i*Math.PI/40),100+40*Math.sin(i*Math.PI/40)));
@@ -16,7 +16,7 @@ for(const s of [{tool:'pen',tip:'round',ink:'ballpoint',opacity:1},{tool:'pen',t
 const grain=Array.from({length:128*128},(_,i)=>[grainCoverage(i%128,i>>7),grainCoverage(i%128,i>>7,true)]);
 assert.ok(grain.some(([edge])=>edge===0));assert.ok(grain.some(([edge])=>edge>.8));assert.ok(grain.every(([edge,core])=>edge>=0&&core<=1&&core>=edge));assert.ok(grain.some(([edge,core])=>core>edge));
 for(let i=0;i<128;i++){assert.equal(grainCoverage(i,17),grainCoverage(i+128,17));assert.equal(grainCoverage(i,17),grainCoverage(i,17))}
-assert.equal(PENCIL_BRUSH,'grain-v1');
+assert.equal(PENCIL_BRUSH,'grain-v2');
 assert.equal(batchDelay(0,1000,1000,SAVE_IDLE,SAVE_MAX),1500);assert.equal(batchDelay(0,7900,7900,SAVE_IDLE,SAVE_MAX),100);assert.equal(batchDelay(0,59000,59000,BACKUP_IDLE,BACKUP_MAX),1000);assert.equal(batchDelay(5000,5000,5000,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN),25000);
 // Exercise the real autosave controller with fake time/transactions. No persistence per stroke.
 const src=readFileSync(new URL('../app.js',import.meta.url),'utf8'),code=src.slice(src.indexOf('let dirtyRecord=null'),src.indexOf('const newPage='));
