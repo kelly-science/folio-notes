@@ -174,3 +174,9 @@ PDF dependencies now use a stable, dependency-versioned directory (`vendor/pdfjs
 
 ## v0.1.16 — Pressure pencil & eraser
 New grain-v2 pencil strokes vary pigment strength with sampled pen pressure; earlier grain-v1 strokes retain their original appearance. Select Eraser then Ink Options to set a 4–80 point diameter (default 20). The circle follows the same document-space diameter as whole-stroke erasing, including hardware erasers; photos remain protected. PDF dependency URLs remain stable.
+
+## v0.1.17 — Portable PDF backups and favorite indicators
+
+Automatic folder backup now writes ordinary, readable PDF copies in `Folio Notes Backups/Library-…/PDFs/`, alongside the existing `Documents/` editable recovery store and three recovery versions. Existing folder permissions and recovery manifests are unchanged. On the next backup, all current documents receive PDF copies; subsequent backups regenerate only changed document content. Unannotated imported PDFs retain their original bytes; annotated PDFs and notebooks use the existing flattened, high-resolution PNG-per-page export format. Filename suffixes distinguish duplicate titles. Renaming copies the current PDF to its new name; renamed/deleted PDFs are not automatically removed. Keep the recovery files to restore individual editable strokes, photos, and original PDF content. A PDF-copy failure is reported independently of the already-committed editable recovery snapshot; the next backup retries missing or stale copies. Automatic PDF generation yields between pages and waits for active drawing to finish, but initial conversion of a large library can still consume CPU and disk space. PDF backup copies are managed exports, not a two-way synchronization mechanism.
+
+Only favorited library items show a filled star. Add a favorite through the item options menu; click an existing star or use the same menu to remove it.

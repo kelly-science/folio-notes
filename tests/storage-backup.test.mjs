@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.3.js';
+import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.17.js';
 // In-memory implementation of the File System Access directory/file contract.
 const missing=()=>Object.assign(Error('Not found'),{name:'NotFoundError'});
 let writes=0,failName=null;
@@ -41,3 +41,20 @@ let newId='Library-'+crypto.randomUUID();await writeLibrary(root,newId,[]);asser
 let file=await documents.getFileHandle(m4.entries.find(e=>e.id==='p').file);file.blob=new Blob(['corrupt']);await assert.rejects(readLibrary(library,m4),/Incomplete backup/);
 console.log('PASS: editable notes and byte-exact PDFs, folder recovery, incremental writes, 3-version retention, failed commit safety, independent libraries, incomplete-file detection.');
 const photoNote=structuredClone(note);photoNote.pages[0].strokes.push({tool:'photo',src:'data:image/webp;base64,AA==',width:1,points:[{x:10,y:20},{x:100,y:120}]});assert.deepEqual(await unpackDocument(packDocument(photoNote)),photoNote);console.log('PASS: photo data retained in document backup.');
+// Portable PDF copies coexist with the original editable recovery format.
+const portableRoot=new Dir('Portable'),portableId='Library-'+crypto.randomUUID();
+const {samplePDF}=await import('../reliability-v0.1.17.js');
+const rawPDF=new Blob([samplePDF()],{type:'application/pdf'}),rawRecord={...pdf,id:'p2',pdf:rawPDF,pages:[{width:100,height:100,strokes:[]}]};
+let rendered=0,renderFailure=false;
+const renderer=async r=>{rendered++;if(renderFailure&&r.id==='n')throw Error('Export unavailable');return r.type==='pdf'?r.pdf:rawPDF};
+let pm=await writeLibrary(portableRoot,portableId,[folder,note,rawRecord],renderer);const [portableLibrary]=await findLibraries(portableRoot);const pdfs=await portableLibrary.getDirectoryHandle('PDFs');
+assert.equal(rendered,2);assert.equal(pdfs.children.size,2);const firstPDF=[...pdfs.children.keys()].find(n=>n.startsWith('Class notes - '));assert.ok(firstPDF.endsWith('.pdf'));assert.equal(await (await (await pdfs.getFileHandle(firstPDF)).getFile()).slice(0,5).text(),'%PDF-');
+let rawFile=[...pdfs.children.keys()].find(n=>n.startsWith('Lab PDF - '));assert.deepEqual(new Uint8Array(await (await (await pdfs.getFileHandle(rawFile)).getFile()).arrayBuffer()),new Uint8Array(await rawPDF.arrayBuffer()));
+await writeLibrary(portableRoot,portableId,[folder,{...note,favorite:true,thumb:'changed'},rawRecord],renderer);assert.equal(rendered,2,'metadata changes never redraw a portable PDF');
+await writeLibrary(portableRoot,portableId,[folder,{...note,name:'Class notes renamed'},rawRecord],renderer);assert.equal(rendered,2,'rename reuses the generated PDF');assert.equal(pdfs.children.size,3,'old name retained for recovery');
+const nextNote={...edited,name:'Class notes renamed'};await writeLibrary(portableRoot,portableId,[folder,nextNote,rawRecord],renderer);assert.equal(rendered,3,'only edited content rerenders');
+const newest=structuredClone(nextNote);newest.pages[0].strokes.push({tool:'pen',points:[{x:40,y:22}]});renderFailure=true;await assert.rejects(writeLibrary(portableRoot,portableId,[folder,newest,rawRecord],renderer),/Editable recovery saved; PDF copies incomplete/);
+const [latest]=await listSnapshots(portableLibrary);assert.deepEqual((await readLibrary(portableLibrary,latest)).find(r=>r.id==='n'),newest);renderFailure=false;
+await writeLibrary(portableRoot,portableId,[folder,newest,rawRecord],renderer);assert.equal(rendered,5,'retry only regenerates the failed document');
+const renamedPDF=[...pdfs.children.keys()].find(n=>n.startsWith('Class notes renamed - '));await pdfs.removeEntry(renamedPDF);await writeLibrary(portableRoot,portableId,[folder,newest,rawRecord],renderer);assert.equal(rendered,6,'missing PDF is repaired even if editable snapshot unchanged');
+console.log('PASS: automatic PDF copies, unchanged-content reuse, rename, original bytes, failed PDF recovery isolation, retry and missing-file repair.');

@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.16.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.17.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -52,7 +52,7 @@ try{
  assert.ok(cacheResult.equal&&cacheResult.liveVisible&&cacheResult.committedVisible&&cacheResult.undo&&cacheResult.redo&&cacheResult.zoom&&cacheResult.liveCalls===60&&cacheResult.pathEqual,JSON.stringify(cacheResult));
 
  await page.locator('#pdfInput').setInputFiles({name:'PDF-smoke.pdf',mimeType:'application/pdf',buffer:Buffer.from(samplePDF())});
- const doc=page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'});await doc.waitFor();await doc.click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);
+ const doc=page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'});await doc.waitFor();assert.equal(await doc.locator('.favorite').count(),0);await doc.locator('.item-menu').click();await page.getByRole('button',{name:'Add to favorites',exact:true}).click();await doc.locator('.favorite.on').waitFor();await doc.locator('.favorite.on').click();await doc.locator('.favorite').waitFor({state:'detached'});await doc.click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);
  await page.locator('#pages').click();await page.locator('#pageList .page-link').first().waitFor();
  for(const width of [1280,800,768,600,390,320]){
   await page.setViewportSize({width,height:800});
@@ -89,6 +89,20 @@ try{
  await page.locator('[data-tool=pen]').click();assert.ok(await page.locator('#eraserCursor').isHidden());
  await page.locator('#editorMenu').click();await page.getByRole('button',{name:'PDF diagnostics',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#pdfDiagnosticResult').textContent.includes('PDF export test:'));const diagnostics=await page.locator('#pdfDiagnosticResult').innerText();assert.match(diagnostics,/PDF render test: passed/);assert.match(diagnostics,/PDF export test: passed/);assert.match(diagnostics,new RegExp('App: '+VERSION.replaceAll('.','\\.')));await page.locator('#pdfDiagnosticClose').click();
  const download=page.waitForEvent('download');await page.locator('#export').click();const result=await download;assert.ok(result.suggestedFilename().endsWith('.pdf'));
+ // Verify an actual automatic PDF copy through the same production renderer,
+ // using OPFS as a real FileSystemDirectoryHandle without a native picker.
+ const portable=await page.evaluate(async version=>{
+  const {makeDocumentPDF}=await import(`./app-v${version}.js`);
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.17.js');
+  const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
+  const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
+  const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
+  const record=records.find(r=>r.name.includes('PDF-smoke'));const note={id:crypto.randomUUID(),type:'note',name:'Notebook smoke',pages:[{width:100,height:100,paper:'grid',strokes:record.pages[0].strokes}]};
+  const manifest=await writeLibrary(root,id,[record,note],r=>makeDocumentPDF(r));
+  const library=(await findLibraries(root)).find(x=>x.name===id),dir=await library.getDirectoryHandle('PDFs');const counts=[];
+  for await(const [name,h] of dir.entries()){const file=await h.getFile();const pdf=await PDFDocument.load(await file.arrayBuffer());counts.push(pdf.getPageCount());}
+  return {counts,recovered:(await readLibrary(library,manifest)).length};
+ },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  // Ensure installation completes and the PDF can reopen offline, from IndexedDB.
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:60000});await context.setOffline(true);await page.reload();await page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'}).click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);await context.close();
  console.log('PASS: real PDF import, page render, responsive toolbar and sidebar clearance, zoom-aware ink, diagnostics, PDF export, and offline PDF reopen.');
