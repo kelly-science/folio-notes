@@ -1,7 +1,7 @@
 import {CommittedInkCache,LiveInkLayer} from './ink-cache-v0.1.14.js';
 import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,PENCIL_BRUSH} from './ink-v0.1.14.js';
 import {inkDimensions,paintProjectedPage} from './rendering-v0.1.14.js';
-import {VERSION,PDF_VERSION,VENDOR,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from './reliability-v0.1.14.js';
+import {VERSION,PDF_VERSION,VENDOR,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from './reliability-v0.1.15.js';
 import {LaserInk,drawLaser} from './laser-v0.1.6.js';
 import {canMove, strokeBounds, selectionBounds, lassoHits, transformStroke, resizeFactor, pinchGeometry} from './interactions-v0.1.9.js';
 import {BACKUP_ROOT,writeLibrary,findLibraries,listSnapshots,readLibrary,unpackDocument} from './storage-backup-v0.1.3.js';
@@ -458,6 +458,8 @@ async function openPDFDiagnostics(){
  try{
   const prior=lastPDFError;const lines=['App: '+VERSION,'Expected PDF.js: '+PDF_VERSION,'Connection: '+(navigator.onLine?'online':'offline'),'Service worker: '+(navigator.serviceWorker?.controller?'active':'not controlling this page')];
   if(prior)lines.push('Last PDF error: '+prior);
+  lines.push('PDF asset directory: '+new URL(VENDOR,import.meta.url).href);
+  try{const r=await fetch(new URL('version.json',import.meta.url),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const v=await r.json();lines.push('Published build: '+v.version);if(v.version!==VERSION)lines.push('App and published build differ. Save work and use Check for updates.');if(v.pdfVendor!==VENDOR.slice(2,-1))lines.push('Published PDF directory does not match this app.')}catch(e){lines.push('Published build manifest unavailable: '+e.message+' — check GitHub Pages is set to GitHub Actions, not branch deployment.')}
   const names=['pdf.compat.mjs','pdf.worker.compat.mjs','pdf-lib.mjs'];const checks=await Promise.all(names.map(n=>probeAsset(assetURL(import.meta.url,n))));names.forEach((n,i)=>lines.push(n+': '+checks[i].detail+(checks[i].ok?'':' · check failed')));
   try{const pdf=await openPDFBytes(samplePDF());try{const page=await pdf.getPage(1),v=page.getViewport({scale:1}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;lines.push('PDF render test: passed')}finally{await pdf.destroy()}}catch(e){lines.push('PDF render test: '+e.message)}
   try{const lib=await getPdfLib();const pdf=await lib.PDFDocument.create();pdf.addPage();await pdf.save();lines.push('PDF export test: passed')}catch(e){lines.push('PDF export test: '+e.message)}

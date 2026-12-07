@@ -165,3 +165,9 @@ Never use Clear site data to update Folio Notes: it can delete the IndexedDB lib
 - Erasing or moving existing ink still rebuilds the committed layer when the content changes; no document format migration is required.
 
 Run `npm test` for ten automated suites. The deployment workflow also runs the full PDF/PWA browser smoke test, including pixel-equivalence and live-ink cache checks. Hardware stylus and projector performance require device testing.
+
+## v0.1.15 — PDF deployment repair
+
+PDF dependencies now use a stable, dependency-versioned directory (`vendor/pdfjs-4.10.38-pdflib-1.17.1/`) instead of changing URLs on every app update. The build also publishes the v0.1.14 PDF directory for online compatibility with that release. GitHub Actions checks the public deployed index, release manifest, module HTTP status, JavaScript MIME types and SHA-256 hashes after deployment. Settings → PDF diagnostics reports the published build and dependency directory.
+
+**GitHub Pages must use Settings → Pages → Build and deployment → Source → GitHub Actions.** Branch deployment serves raw files, which do not include generated PDF libraries or the release manifest. A successful source push alone is not sufficient. Do not clear browser site data to troubleshoot missing hosted modules. No changes to notebooks, backups, or rendering behavior are required.
