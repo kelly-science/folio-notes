@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {VERSION,PDF_VERSION,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from '../reliability-v0.1.17.js';
-assert.equal(VERSION,'0.1.17');assert.equal(PDF_VERSION,'4.10.38');
-const base='https://example.test/folio-notes/app-v0.1.17.js';
+import {VERSION,PDF_VERSION,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from '../reliability-v0.1.18.js';
+assert.equal(VERSION,'0.1.18');assert.equal(PDF_VERSION,'4.10.38');
+const base='https://example.test/folio-notes/app-v0.1.18.js';
 assert.equal(assetURL(base,'pdf.compat.mjs'),'https://example.test/folio-notes/vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf.compat.mjs');
 assert.match(assetURL(base,'pdf.worker.compat.mjs',true),/vendor\/pdfjs-4\.10\.38-pdflib-1\.17\.1\/pdf\.worker\.compat\.mjs\?retry=/);
 assert.equal(compareVersions('0.1.16','0.1.10'),1);assert.equal(compareVersions('0.1.16','0.1.16'),0);

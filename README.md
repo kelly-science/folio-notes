@@ -1,3 +1,7 @@
+# v0.1.18 — Notebook Icon
+
+Replaces the installed PWA icon, favicon, Apple touch icon, and library header with supplied notebook artwork. A separately padded maskable icon protects the notebook from OS icon cropping. Existing manifest identity, storage, PDF engine and backup behavior are unchanged. Installed icon refresh timing is controlled by the browser/OS.
+
 # v0.1.9 — Unified Glass & Photos
 
 Merges approved experimental preview v4 into the full PWA. The New tile replaces the toolbar button; tabs have fixed width, centered marquee labels, and a matching action pill. Insert Photo creates editable, locally stored image annotations; lasso to move, resize, copy or delete. PDF export waits for embedded photos to decode. Existing IndexedDB and backup formats are retained. The GitHub build uses versioned app and stylesheet assets.
