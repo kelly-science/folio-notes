@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.17.js';
+import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.20.js';
 // In-memory implementation of the File System Access directory/file contract.
 const missing=()=>Object.assign(Error('Not found'),{name:'NotFoundError'});
 let writes=0,failName=null;
@@ -43,7 +43,7 @@ console.log('PASS: editable notes and byte-exact PDFs, folder recovery, incremen
 const photoNote=structuredClone(note);photoNote.pages[0].strokes.push({tool:'photo',src:'data:image/webp;base64,AA==',width:1,points:[{x:10,y:20},{x:100,y:120}]});assert.deepEqual(await unpackDocument(packDocument(photoNote)),photoNote);console.log('PASS: photo data retained in document backup.');
 // Portable PDF copies coexist with the original editable recovery format.
 const portableRoot=new Dir('Portable'),portableId='Library-'+crypto.randomUUID();
-const {samplePDF}=await import('../reliability-v0.1.19.js');
+const {samplePDF}=await import('../reliability-v0.1.20.js');
 const rawPDF=new Blob([samplePDF()],{type:'application/pdf'}),rawRecord={...pdf,id:'p2',pdf:rawPDF,pages:[{width:100,height:100,strokes:[]}]};
 let rendered=0,renderFailure=false;
 const renderer=async r=>{rendered++;if(renderFailure&&r.id==='n')throw Error('Export unavailable');return r.type==='pdf'?r.pdf:rawPDF};

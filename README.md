@@ -187,3 +187,8 @@ Only favorited library items show a filled star. Add a favorite through the item
 
 ### v0.1.19 — Transparent notebook icon
 The uploaded JPEG had an opaque white matte. The header, favicon and standard PWA icons now use transparent PNGs with new URLs. The maskable icon uses an opaque dark neutral background for platform masking. The PWA identity, storage and PDF dependency paths remain unchanged.
+
+## v0.1.20 — Eyedropper & writing-safe backups
+- Custom color opens a menu with native color picker, page eyedropper, and screen eyedropper when supported. Page sampling reads the visible PDF/paper and committed ink; selection and laser overlays are excluded.
+- Automatic editable backups read IndexedDB and serialize/write files in a dedicated worker. Portable PDFs are queued until the library is open; explicit Back Up Now still requests both formats. The backup status distinguishes editable recovery from pending PDFs.
+- If a worker is unavailable, automatic disk backup waits for the library; browser storage remains active. PDF conversion in the library yields between stroke batches and stops when an editor is opened. Existing PDF backups and editable recovery formats are unchanged.

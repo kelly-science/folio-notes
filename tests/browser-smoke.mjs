@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.19.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.20.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -87,13 +87,19 @@ try{
  const er=await surface.boundingBox();await page.mouse.move(er.x+er.width*.25,er.y+er.height*.25);await page.locator('#eraserCursor').waitFor({state:'visible'});const footprint=await page.locator('#eraserCursor').boundingBox();assert.ok(Math.abs(footprint.width-er.width*.4)<1&&Math.abs(footprint.height-er.height*.4)<1);assert.ok(Math.abs(footprint.x+footprint.width/2-(er.x+er.width*.25))<1);
  assert.ok((await sample()).alpha>0);await page.mouse.down();await page.mouse.up();assert.equal((await sample()).alpha,0);await page.locator('#undo').click();assert.ok((await sample()).alpha>0);
  await page.locator('[data-tool=pen]').click();assert.ok(await page.locator('#eraserCursor').isHidden());
+ // Sampling the visible page must not create another stroke and must leave pen selected.
+ await page.locator('#customColorButton').click();await page.getByRole('button',{name:'Pick color from page',exact:true}).click();await page.locator('#colorPickHint').waitFor({state:'visible'});
+ const pick=await surface.boundingBox(),px=pick.x+pick.width*.85,py=pick.y+pick.height*.85;
+ const expectedColor=await page.evaluate(async()=>{const {samplePageColor}=await import('./eyedropper-v0.1.20.js');return samplePageColor(document.querySelector('#backgroundCanvas'),document.querySelector('#inkCanvas'),.85,.85)});
+ await page.mouse.click(px,py);await page.locator('#colorPickHint').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>localStorage.getItem('folio.customColor')),expectedColor);
+
  await page.locator('#editorMenu').click();await page.getByRole('button',{name:'PDF diagnostics',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#pdfDiagnosticResult').textContent.includes('PDF export test:'));const diagnostics=await page.locator('#pdfDiagnosticResult').innerText();assert.match(diagnostics,/PDF render test: passed/);assert.match(diagnostics,/PDF export test: passed/);assert.match(diagnostics,new RegExp('App: '+VERSION.replaceAll('.','\\.')));await page.locator('#pdfDiagnosticClose').click();
  const download=page.waitForEvent('download');await page.locator('#export').click();const result=await download;assert.ok(result.suggestedFilename().endsWith('.pdf'));
  // Verify an actual automatic PDF copy through the same production renderer,
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.17.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.20.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -103,6 +109,13 @@ try{
   for await(const [name,h] of dir.entries()){const file=await h.getFile();const pdf=await PDFDocument.load(await file.arrayBuffer());counts.push(pdf.getPageCount());}
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
+ const workerRecovery=await page.evaluate(async()=>{
+   const {performDiskBackup}=await import('./backup-client-v0.1.20.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.20.js');
+   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
+   const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
+   const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};
+ });assert.deepEqual(workerRecovery,{portable:false,renderCalls:0,progress:1,count:1});
+
  // Ensure installation completes and the PDF can reopen offline, from IndexedDB.
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:60000});await context.setOffline(true);await page.reload();await page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'}).click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);await context.close();
  console.log('PASS: real PDF import, page render, responsive toolbar and sidebar clearance, zoom-aware ink, diagnostics, PDF export, and offline PDF reopen.');

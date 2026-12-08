@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {verifyPublished} from './verify-published.mjs';
-import {VERSION,PDF_VERSION,PDF_LIB_VERSION,VENDOR} from '../reliability-v0.1.19.js';
+import {VERSION,PDF_VERSION,PDF_LIB_VERSION,VENDOR} from '../reliability-v0.1.20.js';
 const contents='export const test=1;',hash=createHash('sha256').update(contents).digest('hex');
 const names=['pdf.compat.mjs','pdf.worker.compat.mjs','pdf-lib.mjs'];
 const manifest={version:VERSION,pdfjs:PDF_VERSION,pdfLib:PDF_LIB_VERSION,pdfVendor:VENDOR.slice(2,-1),pdfAssets:Object.fromEntries(names.map(n=>[n,hash]))};

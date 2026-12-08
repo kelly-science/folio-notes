@@ -27,19 +27,19 @@ jobs:
           test -s dist/vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf.compat.mjs
           test -s dist/vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf.worker.compat.mjs
           test -s dist/vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs
-          test -s dist/app-v0.1.19.js
-          grep -q app-v0.1.19.js dist/index.html
-          test -s dist/style-v0.1.19.css
-          grep -q style-v0.1.19.css dist/index.html
+          test -s dist/app-v0.1.20.js
+          grep -q app-v0.1.20.js dist/index.html
+          test -s dist/style-v0.1.20.css
+          grep -q style-v0.1.20.css dist/index.html
           grep -q vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf.compat.mjs dist/sw.js
-          test -s dist/storage-backup-v0.1.17.js
-          grep -q storage-backup-v0.1.17.js dist/sw.js
+          test -s dist/storage-backup-v0.1.20.js
+          grep -q storage-backup-v0.1.20.js dist/sw.js
           test -s dist/interactions-v0.1.9.js
           grep -q interactions-v0.1.9.js dist/sw.js
           test -s dist/version.json
-          grep -q '"version": "0.1.19"' dist/version.json
-          test -s dist/reliability-v0.1.19.js
-          grep -q reliability-v0.1.19.js dist/sw.js
+          grep -q '"version": "0.1.20"' dist/version.json
+          test -s dist/reliability-v0.1.20.js
+          grep -q reliability-v0.1.20.js dist/sw.js
           grep -q vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf.worker.compat.mjs dist/sw.js
           test -s dist/rendering-v0.1.14.js
           grep -q rendering-v0.1.14.js dist/sw.js
@@ -49,6 +49,10 @@ jobs:
           grep -q ink-cache-v0.1.14.js dist/sw.js
           test -s dist/laser-v0.1.6.js
           grep -q laser-v0.1.6.js dist/sw.js
+          for module in backup-worker backup-client eyedropper; do
+            test -s "dist/$module-v0.1.20.js"
+            grep -q "$module-v0.1.20.js" dist/sw.js
+          done
       - name: Verify notebook branding assets
         run: |
           for icon in folio-notebook-clear-192 folio-notebook-clear-512 folio-notebook-clear-maskable-512 folio-notebook-clear-header; do
