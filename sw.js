@@ -1,5 +1,5 @@
 const CACHE="folio-dev-v1";
-const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.17.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.18.js","./rendering-v0.1.14.js","./ink-v0.1.16.js","./ink-cache-v0.1.14.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/folio-notebook-192.png","./icons/folio-notebook-512.png","./icons/folio-notebook-maskable-512.png","./icons/folio-notebook-header.png"];
+const ASSETS=/* BUILD_ASSETS */ ["./","./index.html","./style.css","./app.js","./storage-backup-v0.1.17.js","./interactions-v0.1.9.js","./laser-v0.1.6.js","./reliability-v0.1.19.js","./rendering-v0.1.14.js","./ink-v0.1.16.js","./ink-cache-v0.1.14.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/folio-notebook-clear-192.png","./icons/folio-notebook-clear-512.png","./icons/folio-notebook-clear-maskable-512.png","./icons/folio-notebook-clear-header.png"];
 const scope=new URL(self.registration.scope);
 const owned=new Set(ASSETS.map(p=>new URL(p,scope).href));
 // Only activate a replacement after the user requests it (or old windows close).

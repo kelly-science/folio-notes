@@ -1,12 +1,12 @@
 import {cp,mkdir,rm,readdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {VERSION,PDF_VERSION,PDF_LIB_VERSION,VENDOR} from './reliability-v0.1.18.js';
+import {VERSION,PDF_VERSION,PDF_LIB_VERSION,VENDOR} from './reliability-v0.1.19.js';
 const {version,dependencies}=JSON.parse(await readFile('package.json','utf8'));
 const appName=`app-v${version}.js`,styleName=`style-v${version}.css`,vendor=VENDOR.slice(2,-1);
 if(version!==VERSION||dependencies['pdfjs-dist']!==PDF_VERSION||dependencies['pdf-lib']!==PDF_LIB_VERSION)throw Error('App and PDF dependency versions disagree');
 await rm('dist',{recursive:true,force:true});await mkdir(`dist/${vendor}`,{recursive:true});
-for(const f of ['index.html','manifest.webmanifest','icons','storage-backup-v0.1.17.js','interactions-v0.1.9.js','laser-v0.1.6.js','reliability-v0.1.18.js','rendering-v0.1.14.js','ink-v0.1.16.js','ink-cache-v0.1.14.js'])await cp(f,join('dist',f),{recursive:true});
+for(const f of ['index.html','manifest.webmanifest','icons','storage-backup-v0.1.17.js','interactions-v0.1.9.js','laser-v0.1.6.js','reliability-v0.1.19.js','rendering-v0.1.14.js','ink-v0.1.16.js','ink-cache-v0.1.14.js'])await cp(f,join('dist',f),{recursive:true});
 await cp('style.css',join('dist',styleName));await cp('app.js',join('dist',appName));
 await writeFile('dist/index.html',(await readFile('dist/index.html','utf8')).replace('src="app.js"',`src="${appName}"`).replace('href="style.css"',`href="${styleName}"`));
 for(const [source,target] of [['pdf.mjs','pdf.compat.mjs'],['pdf.worker.mjs','pdf.worker.compat.mjs']])await cp('node_modules/pdfjs-dist/legacy/build/'+source,`dist/${vendor}/${target}`);

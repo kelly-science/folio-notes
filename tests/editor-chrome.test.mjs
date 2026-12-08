@@ -25,7 +25,7 @@ assert.ok(!css.match(/\.toolbar-back\{[^}]*border-right/));
 assert.ok(!js.includes('Documents are saved in this browser'));
 assert.ok(js.includes('rotate(45 12 12)')); 
 assert.match(css,/\.page-sidebar \.landscape \.add-page-outline\{width:110px;height:78px\}/);
-const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.18');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
+const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.19');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
 assert.match(css,/\.tab-strip\{[^}]*background:rgba\(139,141,147,\.44\);[^}]*backdrop-filter:blur\(14px\)/);
 for(const selector of ['.tab-strip .tab','.tab-actions'])assert.ok(css.includes(selector+'{')&&css.slice(css.indexOf(selector+'{')).split('}')[0].includes('height:var(--tab-pill-height)'));
 assert.match(css,/\.tab-strip \.tab-close\{[^}]*width:var\(--tab-hit\);height:var\(--tab-hit\);[^}]*border-radius:50%/);
