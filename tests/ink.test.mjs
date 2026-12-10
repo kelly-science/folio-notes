@@ -1,3 +1,4 @@
+import {recordSnapshot} from '../save-snapshot-v0.1.21.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
@@ -21,10 +22,10 @@ assert.equal(batchDelay(0,1000,1000,SAVE_IDLE,SAVE_MAX),1500);assert.equal(batch
 // Exercise the real autosave controller with fake time/transactions. No persistence per stroke.
 const src=readFileSync(new URL('../app.js',import.meta.url),'utf8'),code=src.slice(src.indexOf('let dirtyRecord=null'),src.indexOf('const newPage='));
 let t=100,serial=0,writes=[],thumbnails=0,fail=false;const timers=new Map();const rec={id:'n',updated:0,points:0};
-const box={SAVE_IDLE,SAVE_MAX,batchDelay,active:rec,stroke:null,selectionGesture:null,saveQueue:Promise.resolve(),now:()=>t,Date:{now:()=>t},clone:structuredClone,renderBackupStatus(){},snapshotPage(){thumbnails++},renderPageList(){},setTimeout:(f,ms)=>{timers.set(++serial,{f,time:t+ms});return serial},clearTimeout:i=>timers.delete(i),queueWrite:(_ids,fn)=>{if(fail)return Promise.reject(Error('disk'));fn({put:r=>writes.push(r)});return Promise.resolve()}};
+const box={SAVE_IDLE,SAVE_MAX,batchDelay,active:rec,stroke:null,selectionGesture:null,saveQueue:Promise.resolve(),now:()=>t,Date:{now:()=>t},clone:structuredClone,recordSnapshot,performance:{now:()=>t},renderBackupStatus(){},snapshotPage(){thumbnails++},renderPageList(){},setTimeout:(f,ms)=>{timers.set(++serial,{f,time:t+ms});return serial},clearTimeout:i=>timers.delete(i),queueWrite:(_ids,fn)=>{if(fail)return Promise.reject(Error('disk'));fn({put:r=>writes.push(r)});return Promise.resolve()}};
 vm.createContext(box);vm.runInContext(code,box);const run=s=>vm.runInContext(s,box);async function advance(to){while(true){const entry=[...timers].sort((a,b)=>a[1].time-b[1].time)[0];if(!entry||entry[1].time>to)break;t=entry[1].time;timers.delete(entry[0]);entry[1].f();await Promise.resolve();await Promise.resolve()}t=to}
 for(let i=0;i<6;i++){rec.points++;run('markLocalDirty()');await advance(t+100)}assert.equal(writes.length,0);assert.equal(thumbnails,0);await advance(t+SAVE_IDLE);assert.equal(writes.length,1);assert.equal(writes[0].points,6);assert.equal(thumbnails,1);
 rec.points++;run('markLocalDirty()');await run('flushLocalSave()');assert.equal(writes.length,2);assert.equal(writes[1].points,7);assert.equal(timers.size,0);
 fail=true;rec.points++;run('markLocalDirty()');await assert.rejects(run('flushLocalSave()'));assert.ok(run('dirtyRecord'));fail=false;await run('flushLocalSave()');assert.equal(writes.at(-1).points,8);
-assert.match(src,/const shape=smart&&e\?\.type==='pointerup'\?recognizeShape/);assert.match(src,/drawStyledInk\(c,s\)/);assert.match(src,/function changed\(\)\{redraw\(\);updateNav\(false\);markLocalDirty\(\)\}/);
+assert.match(src,/const shape=smart&&e\?\.type==='pointerup'\?recognizeShape/);assert.match(readFileSync(new URL('../stroke-render-v0.1.21.js',import.meta.url),'utf8'),/drawStyledInk\(c,s\)/);assert.match(src,/function changed\(\)\{redraw\(\);updateNav\(false\);markLocalDirty\(\)\}/);
 console.log('PASS: batched autosave, failure retry, backup timing, ink preferences, pressure/chisel/pencil rendering and conservative smart shapes.');

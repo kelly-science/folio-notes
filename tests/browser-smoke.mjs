@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.20.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.21.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -51,6 +51,31 @@ try{
  });
  assert.ok(cacheResult.equal&&cacheResult.liveVisible&&cacheResult.committedVisible&&cacheResult.undo&&cacheResult.redo&&cacheResult.zoom&&cacheResult.liveCalls===60&&cacheResult.pathEqual,JSON.stringify(cacheResult));
 
+ // Stress the production v2 renderer with real Canvas2D and a real module worker.
+ const performanceV2=await page.evaluate(async()=>{
+  const {FAST_PENCIL_BRUSH}=await import('./pencil-v0.1.21.js');
+  const {drawStroke}=await import('./stroke-render-v0.1.21.js');
+  const {IncrementalLiveInk}=await import('./live-ink-v0.1.21.js');
+  const {ProgressiveInkCache}=await import('./progressive-ink-v0.1.21.js');
+  const make=()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;return c};
+  const a=make(),b=make(),l=make(),overlay=make(),all=(x,ss)=>ss.forEach(s=>drawStroke(x,s));
+  const live=new IncrementalLiveInk(l,drawStroke),cache=new ProgressiveInkCache(a,drawStroke,all,{live,overlay});
+  const pg={width:512,height:512,strokes:[]};cache.sync(pg,1024,1024);
+  const s={tool:'pencil',brush:FAST_PENCIL_BRUSH,color:'#357cc0',width:12,opacity:.65,pressure:true,points:[]};
+  for(let i=0;i<3000;i++){s.points.push({x:200+35*Math.sin(i*.071),y:200+25*Math.cos(i*.117),p:.62+.3*Math.sin(i*.053)});if(i%10===0)live.paint(pg,s,1024,1024)}live.paint(pg,s,1024,1024);
+  const pix=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  const x=b.getContext('2d');x.scale(2,2);drawStroke(x,s);const lp=pix(l),bp=pix(b),liveEqual=lp.every((v,i)=>v===bp[i]);
+  const samples=live.samples;pg.strokes.push({...s});cache.sync(pg,1024,1024);live.paint(pg,null,1024,1024);const ac=pix(a),commitEqual=ac.every((v,i)=>v===bp[i]);
+  // Existing grain-v2 pages must still use their original renderer.
+  const legacy=Array.from({length:35},(_,i)=>({tool:'pencil',brush:'grain-v2',width:12,color:'#357cc0',pressure:true,opacity:.65,points:Array.from({length:100},(_,j)=>({x:35+(i*37)%180+25*Math.sin(j*.071),y:35+(i*47)%180+18*Math.cos(j*.117),p:.62+.3*Math.sin(j*.053)}))}));
+  pg.strokes=legacy;cache.sync(pg,1024,1024);await cache.idle();const worker=cache.stats.workerJobs, fallback=cache.stats.fallbackJobs;
+  const pen={tool:'pen',color:'#111111',width:5,points:[{x:400,y:400}]};pg.strokes.push(pen);cache.sync(pg,1024,1024);const alpha=()=>a.getContext('2d').getImageData(800,800,1,1).data[3];const appended=alpha()>0;
+  const tilesBefore=cache.stats.tiles;pg.strokes.pop();cache.sync(pg,1024,1024);await cache.idle();const erased=alpha()===0,dirtyTiles=cache.stats.tiles-tilesBefore;
+  // New brush must retain pressure-dependent darkness and visible pigment grain.
+  const c=make(),cx=c.getContext('2d');cx.scale(4,4);drawStroke(cx,{...s,points:[{x:10,y:20,p:.08},{x:240,y:20,p:1}]});const light=cx.getImageData(80,78,80,4).data,dark=cx.getImageData(800,78,80,4).data;const mean=d=>d.reduce((sum,v,i)=>sum+(i%4===3?v:0),0)/(d.length/4);const pressure=mean(dark)>mean(light)*1.5,grain=new Set(Array.from(dark).filter((_,i)=>i%4===3)).size>10;
+  cache.release();live.release();return {liveEqual,commitEqual,samples,worker,fallback,appended,erased,dirtyTiles,pressure,grain};
+ });
+ assert.ok(performanceV2.liveEqual&&performanceV2.commitEqual&&performanceV2.samples===3000&&performanceV2.worker>0&&performanceV2.fallback===0&&performanceV2.appended&&performanceV2.erased&&performanceV2.dirtyTiles===1&&performanceV2.pressure&&performanceV2.grain,JSON.stringify(performanceV2));
  await page.locator('#pdfInput').setInputFiles({name:'PDF-smoke.pdf',mimeType:'application/pdf',buffer:Buffer.from(samplePDF())});
  const doc=page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'});await doc.waitFor();assert.equal(await doc.locator('.favorite').count(),0);await doc.locator('.item-menu').click();await page.getByRole('button',{name:'Add to favorites',exact:true}).click();await doc.locator('.favorite.on').waitFor();await doc.locator('.favorite.on').click();await doc.locator('.favorite').waitFor({state:'detached'});await doc.click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);
  await page.locator('#pages').click();await page.locator('#pageList .page-link').first().waitFor();
@@ -81,7 +106,7 @@ try{
  await page.locator('[data-tool=highlighter]').click();await page.locator('#inkOptions').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.65);
  await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
  const saved=await page.evaluate(()=>new Promise((resolve,reject)=>{const o=indexedDB.open('folio-notes-v1',2);o.onsuccess=()=>{const r=o.result.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{resolve(r.result.find(x=>x.name.includes('PDF-smoke')).pages[0].strokes);o.result.close()};r.onerror=reject};o.onerror=reject}));
- assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v2');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
+ assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v3');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
  // Eraser settings use page-space diameter and a UI-only circular footprint.
  await page.locator('[data-tool=eraser]').click();await page.locator('#inkOptions').click();await page.locator('#inkWidth').evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();
  const er=await surface.boundingBox();await page.mouse.move(er.x+er.width*.25,er.y+er.height*.25);await page.locator('#eraserCursor').waitFor({state:'visible'});const footprint=await page.locator('#eraserCursor').boundingBox();assert.ok(Math.abs(footprint.width-er.width*.4)<1&&Math.abs(footprint.height-er.height*.4)<1);assert.ok(Math.abs(footprint.x+footprint.width/2-(er.x+er.width*.25))<1);

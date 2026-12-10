@@ -167,3 +167,5 @@
 #inkCanvas.color-picking{cursor:crosshair!important;touch-action:none}
 .color-pick-hint{position:fixed;z-index:30;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#34373de8;backdrop-filter:blur(14px);border:1px solid #ffffff24;border-radius:999px;padding:8px 12px;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 3px 16px #0005}
 .color-pick-hint[hidden]{display:none}.color-pick-hint button{border-radius:999px;background:#ffffff18;padding:5px 10px;color:inherit}
+
+.paper canvas#pendingInkCanvas{pointer-events:none;z-index:1}
