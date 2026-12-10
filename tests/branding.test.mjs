@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=(p)=>readFileSync(new URL('../'+p,import.meta.url));
 const manifest=JSON.parse(read('manifest.webmanifest'));
-assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
+assert.equal(manifest.id,'/folio-notes/');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
 assert.deepEqual(manifest.icons.map(i=>[i.sizes,i.purpose]),[['192x192','any'],['512x512','any'],['512x512','maskable']]);
 const html=read('index.html').toString(),sw=read('sw.js').toString();
 for(const [src,size] of [...manifest.icons.map(i=>[i.src,Number(i.sizes.split('x')[0])]),['icons/folio-notebook-clear-header.png',128]]){
