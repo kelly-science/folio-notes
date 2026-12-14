@@ -169,3 +169,63 @@
 .color-pick-hint[hidden]{display:none}.color-pick-hint button{border-radius:999px;background:#ffffff18;padding:5px 10px;color:inherit}
 
 .paper canvas#pendingInkCanvas{pointer-events:none;z-index:1}
+
+
+/* v0.1.22 — use the viewport orientation, not the physical screen orientation.
+   The same navigator and page buttons are retained in both layouts. */
+.editor{--page-rail-width:166px;--page-strip-height:calc(clamp(112px,18dvh,154px) + env(safe-area-inset-bottom,0px))}
+.editor .viewport{min-height:0}
+.editor .page-sidebar{position:relative;inset:auto;flex:0 0 var(--page-rail-width);width:var(--page-rail-width);margin-top:calc(var(--chrome-height) + 6px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.workspace:has(.page-sidebar:not([hidden])) .page-navigation{left:calc(var(--page-rail-width) + 12px)}
+.page-scroll{min-width:0}
+.page-link .page-mini{aspect-ratio:var(--page-aspect,0.71)}
+@media (orientation:landscape) and (max-width:600px){
+ .editor{--page-rail-width:132px}
+ .editor .page-sidebar{padding:8px}
+ .page-sidebar .page-link{padding-inline:2px}
+}
+@media (orientation:portrait){
+ .editor .workspace{flex-direction:column}
+ .editor .viewport{order:0;width:100%;flex:1 1 0;min-height:0}
+ .editor .page-sidebar{order:1;flex:0 0 var(--page-strip-height);height:var(--page-strip-height);width:100%;max-width:100%;margin:0;padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden;border-right:0;border-top:1px solid #ffffff16;box-shadow:0 -3px 14px #0003;touch-action:auto;animation:none}
+ .page-sidebar .sidebar-title{flex:0 0 26px;font-size:12px;padding-inline:3px}
+ .page-sidebar .sidebar-title .icon-btn{width:30px;height:26px}
+ .page-sidebar .page-scroll{flex:1;display:flex;align-items:stretch;gap:6px;min-height:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#666 transparent;scroll-padding-inline:4px;padding:1px 3px 3px}
+ .page-sidebar #pageList{display:flex;flex:0 0 auto;gap:6px;min-height:0}
+ .page-sidebar .page-link{flex:0 0 auto;width:auto;min-width:58px;height:100%;margin:0;padding:3px 7px;gap:3px;font-size:11px;line-height:14px;justify-content:center}
+ .page-sidebar .page-link img,.page-sidebar .page-mini{width:auto;height:clamp(46px,8dvh,80px);max-width:132px;min-height:0;max-height:none;aspect-ratio:var(--page-aspect,0.71);object-fit:contain;flex:none}
+ .page-sidebar .add-page-tile{min-height:0;align-self:stretch}
+ .page-sidebar .add-page-outline{height:clamp(46px,8dvh,80px);width:auto;aspect-ratio:78/110;flex:none}
+ .page-sidebar .landscape .add-page-outline{height:clamp(46px,8dvh,80px);width:auto;aspect-ratio:110/78}
+ .workspace:has(.page-sidebar:not([hidden])) .page-navigation{left:12px;bottom:calc(var(--page-strip-height) + 8px)}
+}
+
+/* Adaptive floating glass navigator — production overlay. */
+.editor{--nav-gap:10px;--nav-bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 50px);--nav-glass:rgba(44,47,54,.64)}
+.editor .workspace{flex-direction:row}
+.editor .viewport{width:100%;flex:1 1 0;min-width:0;min-height:0}
+.editor .page-sidebar{position:absolute;inset:calc(var(--chrome-height) + var(--nav-gap)) auto var(--nav-bottom) var(--nav-gap);margin:0;width:min(var(--page-rail-width),calc(100% - 2 * var(--nav-gap)));height:auto;max-height:none;min-height:0;flex:none;display:flex;flex-direction:column;padding:9px;overflow:hidden;z-index:6;box-sizing:border-box;background:var(--nav-glass);border:1px solid #ffffff26;border-radius:22px;box-shadow:0 8px 28px #0005,inset 0 1px 0 #ffffff12;backdrop-filter:blur(19px) saturate(135%);-webkit-backdrop-filter:blur(19px) saturate(135%);touch-action:pan-x pan-y;animation:none!important;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(calc(-100% - 20px));transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 210ms ease,visibility 0s linear 260ms}
+.editor .page-sidebar.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(0,0);transition-delay:0s}
+.page-sidebar .sidebar-title{flex:none;padding:1px 4px 5px;font-size:13px;color:#f0f1f5}
+.page-sidebar .sidebar-title .icon-btn{border-radius:50%;width:30px;height:30px;color:#e0e6ef}
+.editor .page-sidebar .page-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:2px 3px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+.page-sidebar .page-link{border-radius:12px}
+.page-sidebar .page-link.selected{background:#78baff2b;box-shadow:inset 0 0 0 1px #83c7ff75}
+.editor .workspace .page-navigation,.editor .workspace:has(.page-sidebar:not([hidden])) .page-navigation{left:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:7}
+@media(orientation:portrait){
+ .editor .page-sidebar{inset:auto var(--nav-gap) var(--nav-bottom) var(--nav-gap);width:auto;max-width:none;height:min(var(--page-strip-height),calc(100% - var(--chrome-height) - var(--nav-bottom) - 8px));padding:6px 9px 8px;transform:translateY(calc(100% + var(--nav-bottom) + 10px))}
+ .editor .page-sidebar.is-open{transform:translateY(0)}
+ .editor .page-sidebar .page-scroll{overflow-x:auto;overflow-y:hidden;touch-action:pan-x;display:flex;align-items:stretch;padding:1px 3px 3px}
+ .page-sidebar .sidebar-title{padding:0 3px 2px;flex:0 0 26px}
+ .page-sidebar .sidebar-title .icon-btn{height:26px}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.editor .page-sidebar{background:#30333beF}}
+@media(prefers-reduced-motion:reduce){.editor .page-sidebar{transition:none!important}}
+
+/* UI gesture isolation: retain custom document pinch and native one-finger scrolling. */
+:where(html,body,body *){touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* The editor owns gestures on its canvas, not the browser. */
+.editor .viewport,#inkCanvas{touch-action:none}
+/* Keep ordinary text fields and copyable diagnostic reports usable. */
+:is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,pre,pre *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@media (any-pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=file]),textarea,[contenteditable]:not([contenteditable="false"]){font-size:max(16px,1em)}}

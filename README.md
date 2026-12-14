@@ -1,3 +1,9 @@
+## v0.1.23 — Floating glass navigator and UI gesture isolation
+
+- Approved floating navigator: left slide-over in landscape, bottom slide-up in portrait, rounded translucent glass, independent of document dimensions and presentation crop.
+- Browser viewport zoom protection and Safari gesture guards; document-only pinch remains enabled. UI text selection and native touch/pen callouts are suppressed outside editable text and diagnostic reports.
+- Existing storage, rendering workers, PDF dependencies and manifest identity remain unchanged.
+
 # v0.1.18 — Notebook Icon
 
 Replaces the installed PWA icon, favicon, Apple touch icon, and library header with supplied notebook artwork. A separately padded maskable icon protects the notebook from OS icon cropping. Existing manifest identity, storage, PDF engine and backup behavior are unchanged. Installed icon refresh timing is controlled by the browser/OS.
@@ -202,3 +208,7 @@ Heavily shaded pages rebuild 512-pixel dirty tiles using a dedicated OffscreenCa
 Browser saves now snapshot only the mutable document/page/array containers before the IndexedDB write; stroke geometry is shared as immutable data. The IndexedDB schema and backup format are unchanged: the browser still serializes an entire changed document during a write. Automatic readable PDF generation is still deferred until leaving the editor; editable disk backups continue in their dedicated worker.
 
 The document options and library settings menus expose Performance diagnostics (stroke/sample counts, approximate ink canvas memory, render job statistics, recent drawing frame intervals, and browser save time). The deployment smoke test checks real worker execution and the new brush; unit tests check deterministic incremental replay and dirty-region invalidation. Local PWA identity `/folio-notes/` remains distinct from other apps on the same GitHub Pages origin.
+
+## v0.1.22 — Adaptive Page Navigator
+
+The existing page navigator opens as a horizontal, independently scrollable bottom strip in portrait viewports and as a left sidebar in landscape. The document refits to the available space, and the existing page controls remain accessible above the strip. The selected page is brought into view when opening, changing pages or rotating, without resetting manual thumbnail scroll during background refreshes. No document storage, rendering, backup or PWA identity changes.

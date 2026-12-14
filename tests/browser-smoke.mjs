@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.21.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.23.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -84,6 +84,18 @@ try{
   await page.waitForFunction(()=>{const chrome=document.querySelector('.editor-glass').getBoundingClientRect().bottom,first=document.querySelector('#pageList .page-link').getBoundingClientRect().top;return first>=chrome-.5});
   const layout=await page.evaluate(()=>{const bar=document.querySelector('.toolbar'),r=bar.getBoundingClientRect();return {height:r.height,overflow:[...bar.querySelectorAll('button,.custom-swatch')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.left<r.left-.5||b.right>r.right+.5||b.top<r.top-.5||b.bottom>r.bottom+.5)}).map(e=>e.id||e.title)}});
   assert.deepEqual(layout.overflow,[],JSON.stringify(layout));if(width>=768)assert.ok(layout.height<=46,JSON.stringify(layout));
+  const geometry=()=>page.evaluate(()=>{const v=document.querySelector('#viewport'),p=document.querySelector('#paper'),s=document.querySelector('#pageSidebar'),n=document.querySelector('.page-navigation'),rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};return {viewport:rect(v),paper:rect(p),scroll:[v.scrollLeft,v.scrollTop],pane:rect(s),controls:rect(n),portrait:matchMedia('(orientation: portrait)').matches}});
+  const opened=await geometry();
+  assert.ok(opened.pane[0]>=opened.viewport[0]&&opened.pane[1]>=opened.viewport[1]);
+  assert.ok(opened.pane[0]+opened.pane[2]<=opened.viewport[0]+opened.viewport[2]+1);
+  assert.ok(opened.pane[1]+opened.pane[3]<=opened.controls[1]+1);
+  if(opened.portrait)assert.ok(opened.pane[2]>opened.pane[3]);else assert.ok(opened.pane[3]>opened.pane[2]);
+  await page.locator('#closePages').click();await page.locator('#pageSidebar').waitFor({state:'hidden'});
+  const closed=await geometry();for(const k of ['viewport','paper','scroll','controls'])assert.deepEqual(closed[k],opened[k],k);
+  await page.locator('#pages').click();await page.locator('#pageSidebar').waitFor({state:'visible'});
+  assert.equal(await page.locator('#pages').getAttribute('aria-expanded'),'true');
+  const guards=await page.evaluate(()=>{const t=document.querySelector('.tab-strip'),v=document.querySelector('#viewport'),input=document.querySelector('#search');return {selection:getComputedStyle(t).userSelect,canvas:getComputedStyle(v).touchAction,selectBlocked:!t.dispatchEvent(new Event('selectstart',{bubbles:true,cancelable:true})),inputAllowed:input.dispatchEvent(new Event('selectstart',{bubbles:true,cancelable:true})),gestureBlocked:!t.dispatchEvent(new Event('gesturestart',{bubbles:true,cancelable:true})),pinchBlocked:!t.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,bubbles:true,cancelable:true}))}});
+  assert.deepEqual(guards,{selection:'none',canvas:'none',selectBlocked:true,inputAllowed:true,gestureBlocked:true,pinchBlocked:true});
  }
  await page.setViewportSize({width:1280,height:800});await page.locator('#closePages').click();
  await page.waitForTimeout(200);
