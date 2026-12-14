@@ -1,3 +1,10 @@
+## v0.1.32 — Glass Tool & Color Panel
+
+- Replaces modal ink options with a floating right-side overlay matching the page navigator. Re-select a tool to open or close its settings; changes apply immediately.
+- Expanded five-column palette, sliding custom color editor, saved custom colors, hue/saturation/brightness and HEX controls, page and supported screen eyedroppers.
+- Natural-aspect eraser and text previews; laser persistence and fade settings are stored locally. The first three toolbar presets remain fixed, with the fourth showing the latest additional color.
+- The document and presentation viewport are independent of the panel. Existing PDF, storage, page editing, and ink engines are retained.
+
 ## v0.1.31 — Drawing Tools & Page Editing
 
 Approved PNG drawing tools, reselect-to-configure, flat header, page editing with drag handles and persistent PDF page mapping, and outside-tap menu dismissal. Export and backups respect the edited page order; original imported PDFs are retained.

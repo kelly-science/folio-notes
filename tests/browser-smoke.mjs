@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.31.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.32.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -118,6 +118,27 @@ try{
   assert.deepEqual(guards,{selection:'none',canvas:'none',selectBlocked:true,inputAllowed:true,gestureBlocked:true,pinchBlocked:true});
  }
  await page.setViewportSize({width:1280,height:800});await page.locator('#closePages').click();
+ // The new right-side panel overlays the full viewport and navigates between mounted screens.
+ for(const width of [1280,390]){
+  await page.setViewportSize({width,height:800});
+  await page.waitForFunction(()=>{const e=document.querySelector('#editor');return parseFloat(e.style.getPropertyValue('--chrome-height'))===Math.ceil(e.querySelector('.editor-glass').getBoundingClientRect().height)});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const geometry=()=>page.evaluate(()=>['viewport','paper'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height,e.scrollLeft,e.scrollTop]}));
+  const before=await geometry();
+  await page.locator('[data-tool=pen]').click();await page.locator('#inkSettings.is-open').waitFor();
+  assert.deepEqual(await geometry(),before,'tool overlay must not change document geometry');
+  assert.ok(await page.locator('#toolHeroArt img').isVisible());
+  await page.locator('#toolColorLink').click();await page.locator('#expandedPalette[aria-hidden=false]').waitFor();
+  await page.locator('#panelBack').click();await page.locator('#panelToolView[aria-hidden=false]').waitFor();
+  await page.locator('[data-tool=pen]').click();await page.locator('#inkSettings').waitFor({state:'hidden'});
+  assert.deepEqual(await geometry(),before,'closing tool panel must preserve geometry');
+  await page.locator('[data-tool=eraser]').click();await page.locator('[data-tool=eraser]').click();
+  await page.waitForFunction(()=>{const c=document.querySelector('#inkSample');return c.dataset.preview==='eraser'&&c.clientHeight>64&&Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.02});
+  await page.locator('[data-tool=text]').click();
+  await page.waitForFunction(()=>{const c=document.querySelector('#inkSample');return c.dataset.preview==='text'&&c.clientHeight>64&&Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.02});
+  await page.locator('#closeToolPanel').click();await page.locator('#inkSettings').waitFor({state:'hidden'});await page.locator('[data-tool=pen]').click();
+ }
+ await page.setViewportSize({width:1280,height:800});
  // Immediate glass labels, including dynamic fullscreen text and pointer dismissal.
  const hoverLabel=page.locator('#toolHoverLabel');
  await page.locator('[data-tool="pen"]').hover();await hoverLabel.waitFor({state:'visible'});assert.equal(await hoverLabel.textContent(),'Pen');
@@ -148,24 +169,24 @@ try{
  const enlarged=await sample();assert.ok(enlarged.alpha>0);await page.locator('#zoomLabel').click();
  await page.waitForFunction(w=>document.querySelector('#inkCanvas').width===w,initial.width);assert.ok((await sample()).alpha>0);
  // Verify the new tools and that navigation flushes queued ink to IndexedDB.
- await page.locator('[data-tool=pen]').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkType').selectOption('ballpoint');await page.locator('#smartShapes').check();await page.locator('#inkSettingsForm button[type=submit]').click();
+ await page.locator('[data-tool=pen]').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkType').selectOption('ballpoint');await page.locator('#smartShapes').check();await page.locator('#closeToolPanel').click();await page.waitForFunction(()=>!document.querySelector('#inkSettings').classList.contains('is-open'));
  const draw=async(y)=>{const b=await surface.boundingBox();await page.mouse.move(b.x+b.width*.2,b.y+b.height*y);await page.mouse.down();await page.mouse.move(b.x+b.width*.75,b.y+b.height*y,{steps:20});await page.mouse.up()};
  await draw(.40);assert.equal(await page.locator('#saved').innerText(),'Saving…');
- await page.locator('[data-tool=pencil]').click();await page.locator('[data-tool=pencil]').click();await page.locator('#inkOpacity').evaluate(el=>{el.value='25';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.52);
- await page.locator('[data-tool=highlighter]').click();await page.locator('[data-tool=highlighter]').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.65);
+ await page.locator('[data-tool=pencil]').click();await page.locator('[data-tool=pencil]').click();await page.locator('#inkOpacity').evaluate(el=>{el.value='25';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#closeToolPanel').click();await page.waitForFunction(()=>!document.querySelector('#inkSettings').classList.contains('is-open'));await draw(.52);
+ await page.locator('[data-tool=highlighter]').click();await page.locator('[data-tool=highlighter]').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#closeToolPanel').click();await page.waitForFunction(()=>!document.querySelector('#inkSettings').classList.contains('is-open'));await draw(.65);
  await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
  const saved=await page.evaluate(()=>new Promise((resolve,reject)=>{const o=indexedDB.open('folio-notes-v1',2);o.onsuccess=()=>{const r=o.result.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{resolve(r.result.find(x=>x.name.includes('PDF-smoke')).pages[0].strokes);o.result.close()};r.onerror=reject};o.onerror=reject}));
  assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v3');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
  // Eraser settings use page-space diameter and a UI-only circular footprint.
- await page.locator('[data-tool=eraser]').click();await page.locator('[data-tool=eraser]').click();await page.locator('#inkWidth').evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();
+ await page.locator('[data-tool=eraser]').click();await page.locator('[data-tool=eraser]').click();await page.locator('#inkWidth').evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#closeToolPanel').click();await page.waitForFunction(()=>!document.querySelector('#inkSettings').classList.contains('is-open'));
  const er=await surface.boundingBox();await page.mouse.move(er.x+er.width*.25,er.y+er.height*.25);await page.locator('#eraserCursor').waitFor({state:'visible'});const footprint=await page.locator('#eraserCursor').boundingBox();assert.ok(Math.abs(footprint.width-er.width*.4)<1&&Math.abs(footprint.height-er.height*.4)<1);assert.ok(Math.abs(footprint.x+footprint.width/2-(er.x+er.width*.25))<1);
  assert.ok((await sample()).alpha>0);await page.mouse.down();await page.mouse.up();assert.equal((await sample()).alpha,0);await page.locator('#undo').click();assert.ok((await sample()).alpha>0);
  await page.locator('[data-tool=pen]').click();assert.ok(await page.locator('#eraserCursor').isHidden());
  // Sampling the visible page must not create another stroke and must leave pen selected.
- await page.locator('#customColorButton').click();await page.getByRole('button',{name:'Pick color from page',exact:true}).click();await page.locator('#colorPickHint').waitFor({state:'visible'});
+ await page.locator('#customColorButton').click();await page.getByRole('button',{name:'Add custom color',exact:true}).click();await page.getByRole('button',{name:'Pick color from page',exact:true}).click();await page.locator('#colorPickHint').waitFor({state:'visible'});
  const pick=await surface.boundingBox(),px=pick.x+pick.width*.85,py=pick.y+pick.height*.85;
  const expectedColor=await page.evaluate(async()=>{const {samplePageColor}=await import('./eyedropper-v0.1.20.js');return samplePageColor(document.querySelector('#backgroundCanvas'),document.querySelector('#inkCanvas'),.85,.85)});
- await page.mouse.click(px,py);await page.locator('#colorPickHint').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>localStorage.getItem('folio.customColor')),expectedColor);
+ await page.mouse.click(px,py);await page.locator('#colorPickHint').waitFor({state:'hidden'});assert.equal((await page.locator('#colorHex').inputValue()).toLowerCase(),expectedColor);await page.locator('#addPaletteColor').click();assert.equal(await page.evaluate(()=>localStorage.getItem('folio.customColor')),expectedColor);await page.locator('#closeToolPanel').click();
 
  await page.locator('#editorMenu').click();await page.getByRole('button',{name:'PDF diagnostics',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#pdfDiagnosticResult').textContent.includes('PDF export test:'));const diagnostics=await page.locator('#pdfDiagnosticResult').innerText();assert.match(diagnostics,/PDF render test: passed/);assert.match(diagnostics,/PDF export test: passed/);assert.match(diagnostics,new RegExp('App: '+VERSION.replaceAll('.','\\.')));await page.locator('#pdfDiagnosticClose').click();
  const download=page.waitForEvent('download');await page.locator('#export').click();const result=await download;assert.ok(result.suggestedFilename().endsWith('.pdf'));
@@ -173,7 +194,7 @@ try{
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.31.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.32.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -184,7 +205,7 @@ try{
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  const workerRecovery=await page.evaluate(async()=>{
-   const {performDiskBackup}=await import('./backup-client-v0.1.31.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.31.js');
+   const {performDiskBackup}=await import('./backup-client-v0.1.32.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.32.js');
    const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
    const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
    const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};

@@ -231,7 +231,7 @@
 :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,pre,pre *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (any-pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=file]),textarea,[contenteditable]:not([contenteditable="false"]){font-size:max(16px,1em)}}
 
-/* v0.1.31 — content-sized glass overlay; never participate in document layout. */
+/* v0.1.32 — content-sized glass overlay; never participate in document layout. */
 .editor .page-sidebar{
  bottom:auto;height:fit-content;max-height:max(0px,calc(100% - var(--chrome-height) - var(--nav-gap) - var(--nav-bottom)));
 }
@@ -246,18 +246,18 @@
  .editor .page-sidebar .add-page-tile{align-self:stretch;min-width:58px;margin:0;padding:3px 7px;}
 }
 
-/* v0.1.31 — main window fullscreen toggle, adjacent to zoom. */
+/* v0.1.32 — main window fullscreen toggle, adjacent to zoom. */
 .toolbar-scroll .last-tools #fullscreen{width:32px;height:34px;flex:none;padding:0;border-radius:8px}
 .toolbar-scroll .last-tools #fullscreen svg{width:18px;height:18px}
 @media(max-width:900px){.toolbar-scroll .last-tools #fullscreen{width:30px;height:32px}}
 
-/* v0.1.31 — dock-inspired floating tool labels. */
+/* v0.1.32 — dock-inspired floating tool labels. */
 .tool-hover-label{position:fixed;z-index:1000;pointer-events:none;max-width:calc(100vw - 16px);width:max-content;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;padding:5px 12px;border-radius:999px;border:1px solid #ffffff25;background:rgba(43,46,52,.82);color:#f5f6f8;font-size:12px;font-weight:500;line-height:18px;box-shadow:0 3px 12px #0004;-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);animation:toolHoverIn 90ms ease-out;}
 @keyframes toolHoverIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:translateY(0)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tool-hover-label{background:#30333bf5}}
 @media(prefers-reduced-motion:reduce){.tool-hover-label{animation:none}}
 
-/* v0.1.31 — CMDeck Build 126 universal command pill: exact dark elevated material.
+/* v0.1.32 — CMDeck Build 126 universal command pill: exact dark elevated material.
    Retain Folio's compact tab row sizing and keep save status outside the pill. */
 .tab-strip .header-controls{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;gap:7px;max-width:calc(100% - 6px)}
 .tab-strip .header-controls .tab-actions{position:relative;inset:auto;transform:none;flex:none;gap:0;padding:0;overflow:hidden;align-items:stretch;background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.19);box-shadow:0 3px 9px rgba(0,0,0,.19),inset 0 1px 1px rgba(255,255,255,.11);-webkit-backdrop-filter:blur(18px) saturate(1.18);backdrop-filter:blur(18px) saturate(1.18);border-radius:999px}
@@ -277,16 +277,16 @@
 /* Native accessible checkbox state, animated switch visual, shared by all settings. */
 dialog label.setting-switch{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:16px 0;color:var(--fg);cursor:pointer}
 dialog label.setting-switch>span:first-child{min-width:0;flex:1}
-dialog .switch-control{position:relative;display:inline-block;flex:none;width:44px;height:26px;vertical-align:middle;cursor:pointer}
-dialog .switch-control input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;z-index:1;cursor:pointer}
-dialog .switch-control .switch-track{position:absolute;inset:0;border-radius:999px;background:#53565e;box-shadow:inset 0 0 0 1px #ffffff16;pointer-events:none;transition:background-color .18s ease,opacity .18s ease}
-dialog .switch-control .switch-track::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .18s cubic-bezier(.22,.72,.24,1)}
-dialog .switch-control input:checked+.switch-track{background:var(--accent)}
-dialog .switch-control input:checked+.switch-track::before{transform:translateX(18px)}
-dialog .switch-control input:disabled+.switch-track{opacity:.45}
-dialog .switch-control input:disabled{cursor:default}
-dialog .switch-control input:focus-visible+.switch-track{outline:2px solid var(--blue);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){dialog .switch-control .switch-track,dialog .switch-control .switch-track::before,.tab-strip .header-controls .tab-actions .icon-btn{transition:none}}
+:is(dialog,.right-tool-panel) .switch-control{position:relative;display:inline-block;flex:none;width:44px;height:26px;vertical-align:middle;cursor:pointer}
+:is(dialog,.right-tool-panel) .switch-control input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;z-index:1;cursor:pointer}
+:is(dialog,.right-tool-panel) .switch-control .switch-track{position:absolute;inset:0;border-radius:999px;background:#53565e;box-shadow:inset 0 0 0 1px #ffffff16;pointer-events:none;transition:background-color .18s ease,opacity .18s ease}
+:is(dialog,.right-tool-panel) .switch-control .switch-track::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .18s cubic-bezier(.22,.72,.24,1)}
+:is(dialog,.right-tool-panel) .switch-control input:checked+.switch-track{background:var(--accent)}
+:is(dialog,.right-tool-panel) .switch-control input:checked+.switch-track::before{transform:translateX(18px)}
+:is(dialog,.right-tool-panel) .switch-control input:disabled+.switch-track{opacity:.45}
+:is(dialog,.right-tool-panel) .switch-control input:disabled{cursor:default}
+:is(dialog,.right-tool-panel) .switch-control input:focus-visible+.switch-track{outline:2px solid var(--blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){:is(dialog,.right-tool-panel) .switch-control .switch-track,:is(dialog,.right-tool-panel) .switch-control .switch-track::before,.tab-strip .header-controls .tab-actions .icon-btn{transition:none}}
 
 /* Flat header and page editing. Flat controls share the editor's glyph size. */
 .tab-strip .header-controls{gap:5px}
@@ -383,4 +383,30 @@ dialog .switch-control input:focus-visible+.switch-track{outline:2px solid var(-
 #tools [data-tool="pen"].smart-on::after{content:'';width:6px;height:6px;border-radius:50%;background:#79c5ff;position:absolute;right:3px;top:3px;pointer-events:none}
 @media(max-width:900px){#tools .utility-tool-section{padding-left:4px;margin-left:1px}}
 @media(max-width:420px){#tools .utility-tool-section{border-left:0;border-top:1px solid #ffffff20;padding:3px 0 0;margin:0;flex-basis:100%}}
+
+
+/* Approved tool and color panel */
+.editor .right-tool-panel{position:absolute;z-index:8;top:calc(var(--chrome-height) + var(--nav-gap));right:var(--nav-gap);bottom:auto;width:min(298px,calc(100% - 2 * var(--nav-gap)));max-height:calc(100% - var(--chrome-height) - var(--nav-gap) - 14px);display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px;box-sizing:border-box;background:var(--nav-glass);border:1px solid #ffffff26;border-radius:22px;box-shadow:0 8px 28px #0005,inset 0 1px 0 #ffffff12;backdrop-filter:blur(19px) saturate(135%);-webkit-backdrop-filter:blur(19px) saturate(135%);visibility:hidden;opacity:0;pointer-events:none;transform:translateX(calc(100% + 20px));transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 210ms ease,visibility 0s linear 260ms;touch-action:pan-y}
+.editor .right-tool-panel.is-open{visibility:visible;opacity:1;pointer-events:auto;transform:translateX(0);transition-delay:0s}
+.right-panel-header{display:flex;align-items:center;gap:6px;flex:none;padding:0 3px 7px;color:#f0f1f5;font-weight:600;font-size:13px;min-height:35px}
+.right-panel-header #rightPanelTitle{flex:1;min-width:0;text-align:left}.right-panel-header .icon-btn{width:30px;height:30px;flex:none;border-radius:50%;color:#e0e6ef}
+.right-panel-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;touch-action:pan-y;padding:1px 3px 3px}
+.right-tool-panel [hidden]{display:none!important}.right-tool-panel form{margin:0}.right-tool-panel .tool-hero{display:flex;align-items:center;gap:16px;min-height:104px;padding:12px 15px;background:linear-gradient(145deg,#ffffff13,#ffffff06);border:1px solid #ffffff15;border-radius:16px;margin:0 0 12px;box-sizing:border-box}
+.tool-hero-art{display:grid;place-items:center;width:68px;height:82px;flex:none}.tool-hero-art img{height:78px;width:auto;max-width:68px;object-fit:contain;filter:drop-shadow(0 3px 4px #0004)}.tool-hero-art svg{height:46px;width:46px;stroke-width:1.4}.right-tool-panel .tool-hero h2{font-size:19px;line-height:1.15;margin:0 0 4px;font-weight:600}.tool-hero p{margin:0;color:#b0b6c1;font-size:12px;line-height:1.4}
+.right-tool-panel #inkSample{width:100%;height:54px;border-radius:11px;margin:0 0 13px}.right-tool-panel .ink-field{margin:13px 0;font-size:13px}.right-tool-panel .ink-field select{width:100%;min-width:0;border-radius:9px;background:#24262d80;font-size:12px;padding:8px}.right-tool-panel input[type=range]{accent-color:#79baf8;width:100%;touch-action:none}.right-tool-panel .ink-smart{margin:12px 0}.right-tool-panel .ink-help{line-height:1.5;font-size:11px;color:#b0b7c2}
+.panel-link{width:100%;min-height:40px;display:flex;align-items:center;gap:9px;justify-content:flex-start;padding:8px 9px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff08;color:#ebedf1;text-align:left;font-size:12px;margin:6px 0;box-sizing:border-box}.panel-link:hover{background:#ffffff14}.panel-link>span:nth-child(2){flex:1}.panel-link svg{width:18px;height:18px}.panel-current-color{width:18px;height:18px;border:1px solid #ffffff55;border-radius:50%;flex:none;background:#171717}.panel-section-title{font-size:11px;color:#b7bdc7;margin:6px 4px 7px;font-weight:500}
+.expanded-swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 3px;padding:5px 1px 9px}.expanded-swatches button{display:grid;place-items:center;min-width:0;width:100%;height:40px;background:none;border-radius:50%;padding:0}.expanded-swatches .panel-swatch{width:27px;height:27px;border-radius:50%;background:var(--swatch);border:1px solid #ffffff1f;box-sizing:border-box}.expanded-swatches button.selected .panel-swatch{outline:2px solid #e8f1ff;outline-offset:3px}.expanded-swatches button:hover .panel-swatch{box-shadow:0 0 0 3px #ffffff18}
+.palette-add-button{display:grid!important;place-items:center!important;border:0!important;padding:0!important;background:transparent!important;color:#9aa6b8!important}.palette-add-button svg{width:23px;height:23px;stroke:none!important;fill:currentColor!important}.expanded-swatches .palette-add-button svg{width:30px;height:30px}.palette-add-button:hover{color:#e5eaf2!important}.palette-add-button[aria-expanded=true]{color:#79baff!important}
+.panel-color-footer{display:flex;align-items:center;gap:8px;padding:10px 6px 4px;border-top:1px solid #ffffff13;color:#c5cad4;font-size:11px}#paletteColorSample,#draftColorSample{width:25px;height:25px;border-radius:50%;border:1px solid #ffffff44;background:#171717;flex:none}#paletteColorHex{margin-left:auto;font-variant-numeric:tabular-nums;color:#e7eaf0}
+/* A single sliding stack keeps all three screens mounted across transitions. */
+.panel-navigation{position:relative;overflow:hidden;isolation:isolate}
+.panel-screen{position:absolute;top:0;left:0;width:100%;box-sizing:border-box;transform:translateX(105%);opacity:0;pointer-events:none;transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 220ms ease}
+.panel-navigation[data-view="palette"] #panelToolView,.panel-navigation[data-view="custom"] #panelToolView,.panel-navigation[data-view="custom"] #expandedPalette{transform:translateX(-105%)}
+.panel-navigation[data-view="tool"] #panelToolView,.panel-navigation[data-view="palette"] #expandedPalette,.panel-navigation[data-view="custom"] #customPalette{position:relative;transform:translateX(0);opacity:1;pointer-events:auto}
+.right-tool-panel #inkSample[data-preview="eraser"],.right-tool-panel #inkSample[data-preview="text"]{height:96px}
+
+.color-editor-card{padding:10px;background:#ffffff08;border:1px solid #ffffff12;border-radius:15px;margin-bottom:8px}#saturationField{height:128px;position:relative;overflow:hidden;border-radius:9px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(180 100% 50%);touch-action:none;cursor:crosshair;border:1px solid #ffffff22}#saturationHandle{width:15px;height:15px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #0008;pointer-events:none}.color-hue-label{display:block;font-size:11px;color:#c5cbd6;margin-top:9px}#colorHue{appearance:none;-webkit-appearance:none;height:13px;border-radius:999px;background:linear-gradient(to right,red,#ff0,#0f0,#0ff,#00f,#f0f,red);margin:7px 0 10px;padding:0;border:0}#colorHue::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border:2px solid white;border-radius:50%;background:transparent;box-shadow:0 0 0 1px #0008}#colorHue::-moz-range-thumb{width:15px;height:15px;border:2px solid white;border-radius:50%;background:transparent;box-shadow:0 0 0 1px #0008}.hex-row{display:flex;align-items:center;gap:7px;font-size:11px;color:#c5cad4}.hex-row input{width:100%;min-width:0;flex:1;padding:8px 9px;background:#17191f65;border:1px solid #ffffff20;border-radius:9px;color:#f3f5fa;font:13px ui-monospace,monospace;text-transform:uppercase;user-select:text;-webkit-user-select:text}.rgb-readout{font-size:10px;color:#b0b7c3;padding:6px 1px 0;text-align:right}.add-palette-color{width:100%;height:37px;border-radius:999px;background:#398ddf;color:#fff;font-size:13px;font-weight:600;margin:9px 0 0}.add-palette-color:hover{background:#4b9aec}
+@media(max-width:420px){.editor .right-tool-panel{width:min(282px,calc(100% - 20px));padding:8px}.right-tool-panel .tool-hero{min-height:86px;padding:9px 12px}.tool-hero-art{height:66px;width:54px}.tool-hero-art img{height:63px;max-width:54px}.expanded-swatches{gap:3px 2px}.expanded-swatches button{height:36px}#saturationField{height:105px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.editor .right-tool-panel{background:#30333bef}}
+@media(prefers-reduced-motion:reduce){.editor .right-tool-panel,.panel-screen{transition:none!important}}
 
