@@ -231,7 +231,7 @@
 :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,pre,pre *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (any-pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=file]),textarea,[contenteditable]:not([contenteditable="false"]){font-size:max(16px,1em)}}
 
-/* v0.1.28 — content-sized glass overlay; never participate in document layout. */
+/* v0.1.29 — content-sized glass overlay; never participate in document layout. */
 .editor .page-sidebar{
  bottom:auto;height:fit-content;max-height:max(0px,calc(100% - var(--chrome-height) - var(--nav-gap) - var(--nav-bottom)));
 }
@@ -246,13 +246,44 @@
  .editor .page-sidebar .add-page-tile{align-self:stretch;min-width:58px;margin:0;padding:3px 7px;}
 }
 
-/* v0.1.28 — main window fullscreen toggle, adjacent to zoom. */
+/* v0.1.29 — main window fullscreen toggle, adjacent to zoom. */
 .toolbar-scroll .last-tools #fullscreen{width:32px;height:34px;flex:none;padding:0;border-radius:8px}
 .toolbar-scroll .last-tools #fullscreen svg{width:18px;height:18px}
 @media(max-width:900px){.toolbar-scroll .last-tools #fullscreen{width:30px;height:32px}}
 
-/* v0.1.28 — dock-inspired floating tool labels. */
+/* v0.1.29 — dock-inspired floating tool labels. */
 .tool-hover-label{position:fixed;z-index:1000;pointer-events:none;max-width:calc(100vw - 16px);width:max-content;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;padding:5px 12px;border-radius:999px;border:1px solid #ffffff25;background:rgba(43,46,52,.82);color:#f5f6f8;font-size:12px;font-weight:500;line-height:18px;box-shadow:0 3px 12px #0004;-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);animation:toolHoverIn 90ms ease-out;}
 @keyframes toolHoverIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:translateY(0)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tool-hover-label{background:#30333bf5}}
 @media(prefers-reduced-motion:reduce){.tool-hover-label{animation:none}}
+
+/* v0.1.29 — CMDeck Build 126 universal command pill: exact dark elevated material.
+   Retain Folio's compact tab row sizing and keep save status outside the pill. */
+.tab-strip .header-controls{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;gap:7px;max-width:calc(100% - 6px)}
+.tab-strip .header-controls .tab-actions{position:relative;inset:auto;transform:none;flex:none;gap:0;padding:0;overflow:hidden;align-items:stretch;background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.19);box-shadow:0 3px 9px rgba(0,0,0,.19),inset 0 1px 1px rgba(255,255,255,.11);-webkit-backdrop-filter:blur(18px) saturate(1.18);backdrop-filter:blur(18px) saturate(1.18);border-radius:999px}
+.tab-strip .header-controls .tab-actions .icon-btn{height:100%;width:var(--tab-hit);margin:0;min-width:0;border:0;border-radius:0;background:transparent;color:var(--active-pill-ink);transition:background .15s ease}
+.tab-strip .header-controls .tab-actions .icon-btn+.icon-btn{border-left:1px solid rgba(255,255,255,.16)}
+.tab-strip .header-controls .tab-actions .icon-btn:hover{background:rgba(255,255,255,.08)}
+.tab-strip .header-controls .tab-actions .icon-btn:is(.selected,[aria-pressed="true"],:active){background:rgba(255,255,255,.14)}
+.tab-strip .header-controls .tab-actions .icon-btn:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.tab-strip .header-controls .tab-actions .icon-btn:disabled{opacity:.45;cursor:default}
+.tab-strip .header-controls .save-status{display:inline-flex;align-items:center;gap:5px;flex:none;height:var(--tab-hit);font-size:11px;font-weight:500;line-height:1;max-width:128px;margin:0;padding:0 4px;background:transparent;border:0;box-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e3e6eb}
+.tab-strip .header-controls .save-status::before{width:7px;height:7px;flex:none}
+.tab-strip .header-controls .save-status:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+/* Fade scrolling titles before they pass under the separate status text and glass controls. */
+.tab-strip .tabs{mask-image:linear-gradient(to right,#000 0,#000 max(0px,calc(100% - var(--tab-inset,220px) - 8px)),transparent calc(100% - var(--tab-inset,220px) + 5px));-webkit-mask-image:linear-gradient(to right,#000 0,#000 max(0px,calc(100% - var(--tab-inset,220px) - 8px)),transparent calc(100% - var(--tab-inset,220px) + 5px))}
+@media(max-width:600px){.tab-strip .header-controls{right:4px;gap:4px}.tab-strip .header-controls .save-status{font-size:0;width:22px;max-width:22px;justify-content:center;padding:0}.tab-strip .header-controls .save-status::before{width:9px;height:9px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tab-strip .header-controls .tab-actions{background:linear-gradient(180deg,#505259,#393b41)}}
+/* Native accessible checkbox state, animated switch visual, shared by all settings. */
+dialog label.setting-switch{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:16px 0;color:var(--fg);cursor:pointer}
+dialog label.setting-switch>span:first-child{min-width:0;flex:1}
+dialog .switch-control{position:relative;display:inline-block;flex:none;width:44px;height:26px;vertical-align:middle;cursor:pointer}
+dialog .switch-control input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;z-index:1;cursor:pointer}
+dialog .switch-control .switch-track{position:absolute;inset:0;border-radius:999px;background:#53565e;box-shadow:inset 0 0 0 1px #ffffff16;pointer-events:none;transition:background-color .18s ease,opacity .18s ease}
+dialog .switch-control .switch-track::before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .18s cubic-bezier(.22,.72,.24,1)}
+dialog .switch-control input:checked+.switch-track{background:var(--accent)}
+dialog .switch-control input:checked+.switch-track::before{transform:translateX(18px)}
+dialog .switch-control input:disabled+.switch-track{opacity:.45}
+dialog .switch-control input:disabled{cursor:default}
+dialog .switch-control input:focus-visible+.switch-track{outline:2px solid var(--blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){dialog .switch-control .switch-track,dialog .switch-control .switch-track::before,.tab-strip .header-controls .tab-actions .icon-btn{transition:none}}

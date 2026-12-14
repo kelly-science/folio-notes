@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.28.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.29.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -164,7 +164,7 @@ try{
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.28.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.29.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -175,7 +175,7 @@ try{
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  const workerRecovery=await page.evaluate(async()=>{
-   const {performDiskBackup}=await import('./backup-client-v0.1.28.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.28.js');
+   const {performDiskBackup}=await import('./backup-client-v0.1.29.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.29.js');
    const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
    const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
    const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};

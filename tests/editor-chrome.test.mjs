@@ -25,7 +25,7 @@ assert.ok(!css.match(/\.toolbar-back\{[^}]*border-right/));
 assert.ok(!js.includes('Documents are saved in this browser'));
 assert.ok(js.includes('rotate(45 12 12)')); 
 assert.match(css,/\.page-sidebar \.landscape \.add-page-outline\{width:110px;height:78px\}/);
-const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.28');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
+const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.29');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
 assert.match(css,/\.tab-strip\{[^}]*background:rgba\(139,141,147,\.44\);[^}]*backdrop-filter:blur\(14px\)/);
 for(const selector of ['.tab-strip .tab','.tab-actions'])assert.ok(css.includes(selector+'{')&&css.slice(css.indexOf(selector+'{')).split('}')[0].includes('height:var(--tab-pill-height)'));
 assert.match(css,/\.tab-strip \.tab-close\{[^}]*width:var\(--tab-hit\);height:var\(--tab-hit\);[^}]*border-radius:50%/);
@@ -65,6 +65,14 @@ assert.match(js,/\['fullscreenchange','webkitfullscreenchange'\]/);
 assert.match(js,/b.dataset.icon=on\?'minimize':'maximize'/);
 console.log('PASS: fullscreen button placement, native request/exit and browser state synchronization wiring.');
 
-// The ChromeOS-style toggle uses solid corner brackets without diagonal arrows.
-assert.ok(js.includes('maximize:\'<path fill="currentColor" stroke="none" d="M2 5H9V7H4V10H2Z M15 5H22V10H20V7H15Z M2 14H4V17H9V19H2Z M20 14H22V19H15V17H20Z"/>\',minimize:\'<path fill="currentColor" stroke="none" d="M7 5H9V10H2V8H7Z M15 5H17V8H22V10H15Z M2 14H9V19H7V16H2Z M15 14H22V16H17V19H15Z"/>\''));
-console.log("PASS: squared rectangular fullscreen and exit glyphs.");
+// Restore the first fullscreen outline glyph (v0.1.26), not the solid ChromeOS corners.
+assert.ok(js.includes(`maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',minimize:'<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>'`));
+assert.match(html,/class="header-controls"><button id="saved"[^>]*>[^<]*<\/button><div class="tab-actions"/);
+assert.match(js,/querySelector\('.header-controls'\)/);
+assert.ok(css.includes('linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.035))'));
+assert.ok(css.includes('0 3px 9px rgba(0,0,0,.19),inset 0 1px 1px rgba(255,255,255,.11)'));
+assert.ok(css.includes('blur(18px) saturate(1.18)'));
+for(const id of ['backupEnabled','smartShapes'])assert.match(html,new RegExp(`class="switch-control"><input[^>]*id="${id}"[^>]*><span class="switch-track"`));
+assert.ok(js.includes("input.setAttribute('role','switch')"));assert.ok(js.includes("label.className='setting-switch'"));
+assert.match(css,/input:checked\+\.switch-track::before\{transform:translateX\(18px\)/);
+console.log('PASS: original fullscreen glyph, separate status, CMDeck elevated material, and accessible animated switches.');

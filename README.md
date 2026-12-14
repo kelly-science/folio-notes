@@ -1,3 +1,10 @@
+## v0.1.29 — Elevated Glass & Settings Switches
+
+- Animated accessible switches for general settings, automatic backups, and smart shapes.
+- Restored the original v0.1.26 fullscreen glyph.
+- Copied the CMDeck Build 126 universal command pill dark-glass material; compact Folio dimensions retained. Save status is separate and still opens backup settings.
+- Updated tab overflow inset to account for the complete header control group.
+
 ## v0.1.23 — Floating glass navigator and UI gesture isolation
 
 - Approved floating navigator: left slide-over in landscape, bottom slide-up in portrait, rounded translucent glass, independent of document dimensions and presentation crop.

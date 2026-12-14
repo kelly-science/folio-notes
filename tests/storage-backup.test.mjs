@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.28.js';
+import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.29.js';
 // In-memory implementation of the File System Access directory/file contract.
 const missing=()=>Object.assign(Error('Not found'),{name:'NotFoundError'});
 let writes=0,failName=null;
