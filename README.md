@@ -1,4 +1,4 @@
-## v0.1.30 — Drawing Tools & Page Editing
+## v0.1.31 — Drawing Tools & Page Editing
 
 Approved PNG drawing tools, reselect-to-configure, flat header, page editing with drag handles and persistent PDF page mapping, and outside-tap menu dismissal. Export and backups respect the edited page order; original imported PDFs are retained.
 

@@ -25,7 +25,7 @@ assert.ok(!css.match(/\.toolbar-back\{[^}]*border-right/));
 assert.ok(!js.includes('Documents are saved in this browser'));
 assert.ok(js.includes('rotate(45 12 12)')); 
 assert.match(css,/\.page-sidebar \.landscape \.add-page-outline\{width:110px;height:78px\}/);
-const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.30');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
+const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.31');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
 assert.match(css,/\.tab-strip\{[^}]*background:rgba\(139,141,147,\.44\);[^}]*backdrop-filter:blur\(14px\)/);
 for(const selector of ['.tab-strip .tab','.tab-actions'])assert.ok(css.includes(selector+'{')&&css.slice(css.indexOf(selector+'{')).split('}')[0].includes('height:var(--tab-pill-height)'));
 assert.match(css,/\.tab-strip \.tab-close\{[^}]*width:var\(--tab-hit\);height:var\(--tab-hit\);[^}]*border-radius:50%/);
@@ -77,12 +77,15 @@ assert.match(css,/input:checked\+\.switch-track::before\{transform:translateX\(1
 console.log('PASS: original fullscreen glyph, separate status, flat header controls, and accessible animated switches.');
 
 // Approved raster tools, separate grouping, selected-tool settings and page editing.
-for(const t of ['pen','eraser','pencil','highlighter','laser']){const path=`icons/tool-${t}-v0.1.30.png`;const png=readFileSync(new URL('../'+path,import.meta.url));assert.equal(png.readUInt32BE(0),0x89504e47);assert.ok(html.includes(path));assert.ok(read('sw.js').includes(path))}
+for(const t of ['pen','eraser','pencil','highlighter','laser']){const path=`icons/tool-${t}-v0.1.31.png`;const png=readFileSync(new URL('../'+path,import.meta.url));assert.equal(png.readUInt32BE(0),0x89504e47);assert.ok(html.includes(path));assert.ok(read('sw.js').includes(path))}
 assert.ok(!html.includes('id="inkOptions"')&&!js.includes("$('inkOptions')"));
 assert.match(js,/if\(repeat&&configurableTools.has\(next\)\)\{openInkOptions\(\);return;/);
 assert.match(html,/data-tool="laser"[^]*?<\/div><div class="utility-tool-section"/);
 assert.ok(html.includes('id="editPages"')&&js.includes('startPageDrag')&&js.includes('finishPageDrag'));
 assert.ok(js.includes('pdfDoc.getPage(p.sourcePage??pageIndex+1)')&&js.includes('pdf.getPage(p.sourcePage??i+1)')&&js.includes('edited.copyPages(original'));
 assert.match(js,/dismissOnly[^]*?stopImmediatePropagation\(\)\}\n\},true\);/);
-assert.ok(read('storage-backup-v0.1.30.js').includes('appended,sourcePage'));
+assert.ok(read('storage-backup-v0.1.31.js').includes('appended,sourcePage'));
 console.log('PASS: approved drawing icons, grouped toolbar, direct options, page editing, source PDF identity and outside-tap dismissal.');
+
+// Collapsed portrait edit slots must fit their zero-height grid row.
+assert.match(css,/\.page-edit-item \.page-action-slot\{grid-row:2;min-height:0;align-self:stretch\}/);

@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.30.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.31.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -99,7 +99,16 @@ try{
   assert.ok(opened.pane[1]+opened.pane[3]<=opened.controls[1]+1);
   const compact=await page.evaluate(()=>{const s=document.querySelector('#pageScroll'),a=document.querySelector('#addPageSide'),p=document.querySelector('#pageSidebar');return {visible:!a.hidden&&a.getBoundingClientRect().width>0,overflowX:s.scrollWidth-s.clientWidth,overflowY:s.scrollHeight-s.clientHeight,touch:getComputedStyle(s).touchAction,edge:p.getBoundingClientRect().left}});
   assert.ok(compact.visible,'PDF add-page tile is visible');assert.ok(compact.edge>=9);
-  if(opened.portrait){assert.equal(compact.touch,'pan-x');assert.ok(compact.overflowY<=1);assert.ok(opened.pane[2]<width-19,'one-page portrait pane must shrink to content')}else{assert.equal(compact.touch,'pan-y');assert.ok(compact.overflowX<=1);assert.ok(opened.pane[3]<800-300,'one-page landscape pane must shrink to content')}
+  if(opened.portrait){
+   assert.equal(compact.touch,'pan-x');assert.ok(compact.overflowY<=1,JSON.stringify({width,...compact}));assert.ok(opened.pane[2]<width-19,'one-page portrait pane must shrink to content');
+   // Hidden edit slots must collapse completely rather than overflowing a zero-height grid row.
+   const slots=()=>page.evaluate(()=>({heights:[...document.querySelectorAll('#pageList .page-action-slot')].map(e=>e.getBoundingClientRect().height),overflow:document.querySelector('#pageScroll').scrollHeight-document.querySelector('#pageScroll').clientHeight}));
+   assert.ok((await slots()).heights.every(h=>h<=.5));
+   await page.locator('#editPages').click();await page.waitForFunction(()=>[...document.querySelectorAll('#pageList .page-action-slot')].every(e=>e.getBoundingClientRect().height>=34));
+   const expanded=await slots();assert.ok(expanded.overflow<=1,JSON.stringify({width,...expanded}));
+   await page.locator('#editPages').click();await page.waitForFunction(()=>[...document.querySelectorAll('#pageList .page-action-slot')].every(e=>e.getBoundingClientRect().height<=.5));
+   assert.ok((await slots()).overflow<=1);const collapsed=await geometry();for(const k of ['viewport','paper','scroll','controls'])assert.deepEqual(collapsed[k],opened[k],`edit toggle ${k}`);
+  }else{assert.equal(compact.touch,'pan-y');assert.ok(compact.overflowX<=1);assert.ok(opened.pane[3]<800-300,'one-page landscape pane must shrink to content')}
   await page.locator('#closePages').click();await page.locator('#pageSidebar').waitFor({state:'hidden'});
   const closed=await geometry();for(const k of ['viewport','paper','scroll','controls'])assert.deepEqual(closed[k],opened[k],k);
   await page.locator('#pages').click();await page.locator('#pageSidebar').waitFor({state:'visible'});
@@ -164,7 +173,7 @@ try{
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.30.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.31.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -175,7 +184,7 @@ try{
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  const workerRecovery=await page.evaluate(async()=>{
-   const {performDiskBackup}=await import('./backup-client-v0.1.30.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.30.js');
+   const {performDiskBackup}=await import('./backup-client-v0.1.31.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.31.js');
    const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
    const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
    const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};
