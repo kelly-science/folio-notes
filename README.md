@@ -221,3 +221,7 @@ The editor workspace is absolutely anchored to the editor, rather than offset by
 - Navigator fits content until the viewport cap; vertical in landscape, horizontal in portrait. The overlay never resizes the editor or projection.
 - Restores dotted Add Page tile for notebooks and allows appending blank pages to imported PDFs (original PDF bytes retained). Appended pages participate in export and editable/portable backups. Blank additions to unannotated PDFs preserve existing vector content.
 - New release-specific backup modules avoid stale cache mixtures. Existing data is unchanged.
+
+## v0.1.26 — Fullscreen control
+
+The fullscreen toggle beside zoom enters/exits native browser fullscreen for the main window. The toolbar remains visible; document zoom and the external presentation window retain their independent controls. The glyph and accessibility label track fullscreen changes, including browser-driven exits. On unsupported browsers, the app offers a message instead of simulating fullscreen.

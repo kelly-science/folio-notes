@@ -25,7 +25,7 @@ assert.ok(!css.match(/\.toolbar-back\{[^}]*border-right/));
 assert.ok(!js.includes('Documents are saved in this browser'));
 assert.ok(js.includes('rotate(45 12 12)')); 
 assert.match(css,/\.page-sidebar \.landscape \.add-page-outline\{width:110px;height:78px\}/);
-const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.25');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
+const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.26');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
 assert.match(css,/\.tab-strip\{[^}]*background:rgba\(139,141,147,\.44\);[^}]*backdrop-filter:blur\(14px\)/);
 for(const selector of ['.tab-strip .tab','.tab-actions'])assert.ok(css.includes(selector+'{')&&css.slice(css.indexOf(selector+'{')).split('}')[0].includes('height:var(--tab-pill-height)'));
 assert.match(css,/\.tab-strip \.tab-close\{[^}]*width:var\(--tab-hit\);height:var\(--tab-hit\);[^}]*border-radius:50%/);
@@ -56,3 +56,11 @@ assert.match(js,/if\(doc.type==='pdf'\)p.appended=true/);
 assert.match(js,/if\(pdf&&!p.appended\)/);
 assert.match(js,/if\(r.type==='pdf'&&r.pages.every\(p=>!p.strokes\?\.length&&!p.appended\)\)return r.pdf/);
 console.log('PASS: content-sized overlay, add-page tile and appended PDF page routing.');
+
+// Fullscreen control lives immediately after zoom, not in the presentation popup.
+assert.match(html,/id="zoomIn"[^>]*><\/button><\/div><button id="fullscreen"/);
+assert.match(js,/const enter=root.requestFullscreen\|\|root.webkitRequestFullscreen/);
+assert.match(js,/const exit=document.exitFullscreen\|\|document.webkitExitFullscreen/);
+assert.match(js,/\['fullscreenchange','webkitfullscreenchange'\]/);
+assert.match(js,/b.dataset.icon=on\?'minimize':'maximize'/);
+console.log('PASS: fullscreen button placement, native request/exit and browser state synchronization wiring.');

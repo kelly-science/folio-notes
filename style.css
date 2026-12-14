@@ -231,7 +231,7 @@
 :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,pre,pre *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (any-pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=file]),textarea,[contenteditable]:not([contenteditable="false"]){font-size:max(16px,1em)}}
 
-/* v0.1.25 — content-sized glass overlay; never participate in document layout. */
+/* v0.1.26 — content-sized glass overlay; never participate in document layout. */
 .editor .page-sidebar{
  bottom:auto;height:fit-content;max-height:max(0px,calc(100% - var(--chrome-height) - var(--nav-gap) - var(--nav-bottom)));
 }
@@ -245,3 +245,8 @@
  .editor .page-sidebar .page-link{height:auto;flex:none;}
  .editor .page-sidebar .add-page-tile{align-self:stretch;min-width:58px;margin:0;padding:3px 7px;}
 }
+
+/* v0.1.26 — main window fullscreen toggle, adjacent to zoom. */
+.toolbar-scroll .last-tools #fullscreen{width:32px;height:34px;flex:none;padding:0;border-radius:8px}
+.toolbar-scroll .last-tools #fullscreen svg{width:18px;height:18px}
+@media(max-width:900px){.toolbar-scroll .last-tools #fullscreen{width:30px;height:32px}}
