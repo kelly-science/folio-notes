@@ -5,14 +5,14 @@ import {ProgressiveInkCache} from './progressive-ink-v0.1.21.js';
 import {IncrementalLiveInk} from './live-ink-v0.1.21.js';
 import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,PENCIL_BRUSH,eraserDiameter,eraserFootprint,eraseStrokeHit} from './ink-v0.1.16.js';
 import {inkDimensions,paintProjectedPage} from './rendering-v0.1.14.js';
-import {VERSION,PDF_VERSION,VENDOR,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from './reliability-v0.1.26.js';
+import {VERSION,PDF_VERSION,VENDOR,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from './reliability-v0.1.28.js';
 import {LaserInk,drawLaser} from './laser-v0.1.6.js';
 import {canMove, strokeBounds, selectionBounds, lassoHits, transformStroke, resizeFactor, pinchGeometry} from './interactions-v0.1.9.js';
-import {BACKUP_ROOT,writeLibrary,findLibraries,listSnapshots,readLibrary,unpackDocument} from './storage-backup-v0.1.26.js';
-import {performDiskBackup,backupDeferred} from './backup-client-v0.1.26.js';
+import {BACKUP_ROOT,writeLibrary,findLibraries,listSnapshots,readLibrary,unpackDocument} from './storage-backup-v0.1.28.js';
+import {performDiskBackup,backupDeferred} from './backup-client-v0.1.28.js';
 import {samplePageColor} from './eyedropper-v0.1.20.js';
 const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
-const paths={maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',minimize:'<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>',eyedropper:'<path d="m15 4 5 5m-7-3 3-3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3l-3 3M14 8l4 4L8 22H3v-5z"/>',pencil:'<path d="m4 20 2-6L17 3l4 4-11 11-6 2zM14 6l4 4M6 14l4 4M3 22h10"/>',inkOptions:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>',photo:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="8" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 5"/>',filePlus:'<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 14h6m-3-3v6"/>',laser:'<g transform="rotate(45 12 12)"><rect x="10" y="10" width="4" height="11" rx="1.5"/><path d="M10 13h4M12 3v4M6.5 5.5l2.5 2.5M17.5 5.5 15 8"/></g>',lasso:'<path stroke-dasharray="3 2" d="M6 16C-1 9 5 3 13 3s11 6 7 11-10 3-10 7"/><path d="m7 19 3 2 3-2"/>',duplicate:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5m3-2h7m-3.5-3.5v7"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="8" y="3" width="8" height="4" rx="1"/>',grip:'<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>',monitor:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>',book:'<path d="M4 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M7 3v14m-4 2a2 2 0 0 1 2-2h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',back:'<path d="m15 5-7 7 7 7"/>',chevron:'<path d="m9 5 7 7-7 7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',undo:'<path d="m8 5-5 5 5 5M3 10h11a5 5 0 0 1 0 10"/>',redo:'<path d="m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10"/>',share:'<path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-9 4h4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.6 3-2 .9-2.6-1.5-2 3.4 2.2 2v2.4l-2.2 2 2 3.4 2.6-1.5 2 .9.6 3h4l.6-3 2-.9 2.6 1.5 2-3.4-2.2-2v-2.4l2.2-2-2-3.4-2.6 1.5-2-.9L14 3z"/>',hand:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-2a5 5 0 0 1-4-2l-4-5a1.5 1.5 0 0 1 2-2l3 2"/>',pen:'<path d="m4 20 2-6L17 3l4 4-11 11-6 2zm10-14 4 4M3 22h18"/>',eraser:'<path d="m3 14 11-11 7 7-10 10H8zm5-5 7 7M11 20h10"/>',highlight:'<path d="m5 14 10-10 5 5-10 10H5zm0 5-2 2h10M12 7l5 5"/>',line:'<path d="M4 20 20 4"/>',square:'<rect x="4" y="4" width="16" height="16" rx="1"/>',text:'<path d="M4 5h16M12 5v15m-4 0h8M4 5v3m16-3v3"/>',stylus:'<path d="m4 20 3-7L18 2l4 4-11 11-7 3zm10-14 4 4M3 22h18"/><path d="m3 7 2 2 4-4"/>',folder:'<path d="M3 5h7l2 3h9v12H3z"/>',file:'<path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>'};
+const paths={maximize:'<path fill="currentColor" stroke="none" d="M2 5H9V7H4V10H2Z M15 5H22V10H20V7H15Z M2 14H4V17H9V19H2Z M20 14H22V19H15V17H20Z"/>',minimize:'<path fill="currentColor" stroke="none" d="M7 5H9V10H2V8H7Z M15 5H17V8H22V10H15Z M2 14H9V19H7V16H2Z M15 14H22V16H17V19H15Z"/>',eyedropper:'<path d="m15 4 5 5m-7-3 3-3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3l-3 3M14 8l4 4L8 22H3v-5z"/>',pencil:'<path d="m4 20 2-6L17 3l4 4-11 11-6 2zM14 6l4 4M6 14l4 4M3 22h10"/>',inkOptions:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>',photo:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="8" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 5"/>',filePlus:'<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 14h6m-3-3v6"/>',laser:'<g transform="rotate(45 12 12)"><rect x="10" y="10" width="4" height="11" rx="1.5"/><path d="M10 13h4M12 3v4M6.5 5.5l2.5 2.5M17.5 5.5 15 8"/></g>',lasso:'<path stroke-dasharray="3 2" d="M6 16C-1 9 5 3 13 3s11 6 7 11-10 3-10 7"/><path d="m7 19 3 2 3-2"/>',duplicate:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5m3-2h7m-3.5-3.5v7"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="8" y="3" width="8" height="4" rx="1"/>',grip:'<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>',monitor:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>',book:'<path d="M4 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M7 3v14m-4 2a2 2 0 0 1 2-2h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',back:'<path d="m15 5-7 7 7 7"/>',chevron:'<path d="m9 5 7 7-7 7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',undo:'<path d="m8 5-5 5 5 5M3 10h11a5 5 0 0 1 0 10"/>',redo:'<path d="m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10"/>',share:'<path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-9 4h4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.6 3-2 .9-2.6-1.5-2 3.4 2.2 2v2.4l-2.2 2 2 3.4 2.6-1.5 2 .9.6 3h4l.6-3 2-.9 2.6 1.5 2-3.4-2.2-2v-2.4l2.2-2-2-3.4-2.6 1.5-2-.9L14 3z"/>',hand:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-2a5 5 0 0 1-4-2l-4-5a1.5 1.5 0 0 1 2-2l3 2"/>',pen:'<path d="m4 20 2-6L17 3l4 4-11 11-6 2zm10-14 4 4M3 22h18"/>',eraser:'<path d="m3 14 11-11 7 7-10 10H8zm5-5 7 7M11 20h10"/>',highlight:'<path d="m5 14 10-10 5 5-10 10H5zm0 5-2 2h10M12 7l5 5"/>',line:'<path d="M4 20 20 4"/>',square:'<rect x="4" y="4" width="16" height="16" rx="1"/>',text:'<path d="M4 5h16M12 5v15m-4 0h8M4 5v3m16-3v3"/>',stylus:'<path d="m4 20 3-7L18 2l4 4-11 11-7 3zm10-14 4 4M3 22h18"/><path d="m3 7 2 2 4-4"/>',folder:'<path d="M3 5h7l2 3h9v12H3z"/>',file:'<path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths[n]||paths.file}</svg>`; $$('[data-icon]').forEach(e=>{e.innerHTML=icon(e.dataset.icon);if(e.tagName==='BUTTON'&&e.title)e.setAttribute('aria-label',e.title)});
 const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), clone=x=>structuredClone(x), now=()=>Date.now();
 let db, records=[], folder=null, nav='documents', sort='date', view='grid', active=null, pageIndex=0, tabs=[], tool='pen', color='#171717', width=3, penOnly=localStorage.getItem('folio.penOnly')!=='false', zoom=1, fit=true, pageW=595,pageH=842, cssScale=1, renderVersion=0, pdfDoc=null,pdfId=null,pdfRendering=null, stroke=null, pan=null, history=[], future=[], saveQueue=Promise.resolve(), toastTimer, installEvent, busy=false;
@@ -616,4 +616,51 @@ async function init(){try{db=await openDB();records=await tx('readonly',s=>s.get
   document.addEventListener('contextmenu', e => {
     if (!textTarget(e.target) && (e.pointerType === 'pen' || e.pointerType === 'touch' || (!e.pointerType && matchMedia('(any-pointer:coarse)').matches))) stopNative(e);
   }, true);
+})();
+
+// Shared editor hover labels: immediate, no native title bubbles or touch popups.
+(() => {
+ const editor=$('editor');
+ const scope='.toolbar button,.tab-actions button,.page-navigation button,.selection-actions button,.sidebar-title button';
+ const pill=document.createElement('div');pill.id='toolHoverLabel';pill.className='tool-hover-label';pill.setAttribute('aria-hidden','true');pill.hidden=true;document.body.append(pill);
+ let current=null;
+ const buttonFor=target=>target instanceof Element?target.closest(scope):null;
+ const normalize=b=>{
+  if(b.hasAttribute('title')){const title=b.getAttribute('title');b.dataset.hoverLabel=title;if(title&&!b.hasAttribute('aria-label'))b.setAttribute('aria-label',title);b.removeAttribute('title');}
+ };
+ const hide=()=>{current=null;pill.hidden=true;};
+ const place=()=>{
+  if(!current||!current.isConnected||editor.hidden||!current.getClientRects().length){hide();return;}
+  const r=current.getBoundingClientRect(),w=pill.offsetWidth,h=pill.offsetHeight,gap=8,edge=8;
+  const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+  const preferAbove=!!current.closest('.page-navigation');
+  const below=r.bottom+gap,above=r.top-gap-h;
+  let y=preferAbove?above:below;
+  if(y<edge||y+h>vh-edge)y=preferAbove?below:above;
+  pill.style.left=Math.max(edge,Math.min(vw-edge-w,r.left+(r.width-w)/2))+'px';
+  pill.style.top=Math.max(edge,Math.min(vh-edge-h,y))+'px';
+ };
+ const show=b=>{
+  if(!b||editor.hidden||b.disabled)return hide();normalize(b);
+  const label=b.dataset.hoverLabel||b.getAttribute('aria-label');if(!label)return hide();
+  if(current===b&&!pill.hidden&&pill.textContent===label)return;
+  current=b;pill.textContent=label;pill.hidden=false;place();
+ };
+ editor.querySelectorAll(scope).forEach(normalize);
+ const observer=new MutationObserver(records=>{
+  for(const m of records){
+   if(m.type==='attributes'&&m.attributeName==='title'&&m.target.matches(scope)){normalize(m.target);if(m.target===current)show(current);}
+   if(m.type==='childList')for(const n of m.addedNodes)if(n instanceof Element){if(n.matches(scope))normalize(n);n.querySelectorAll(scope).forEach(normalize);}
+  }
+  if(current&&(!current.isConnected||editor.hidden||current.disabled||!current.getClientRects().length))hide();
+ });
+ observer.observe(editor,{subtree:true,childList:true,attributes:true,attributeFilter:['title','hidden','disabled']});
+ editor.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'&&!(e.pointerType==='pen'&&e.buttons===0&&e.pressure===0))return;const b=buttonFor(e.target);if(b&&b!==buttonFor(e.relatedTarget))show(b);});
+ editor.addEventListener('pointerout',e=>{if(current===buttonFor(e.target)&&current!==buttonFor(e.relatedTarget))hide();});
+ editor.addEventListener('focusin',e=>{const b=buttonFor(e.target);if(b?.matches(':focus-visible'))show(b);});
+ editor.addEventListener('focusout',e=>{if(current===buttonFor(e.target))hide();});
+ document.addEventListener('pointerdown',hide,true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();},true);
+ window.addEventListener('resize',hide);window.addEventListener('scroll',hide,true);window.addEventListener('blur',hide);
+ for(const type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,hide);
 })();

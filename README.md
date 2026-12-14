@@ -225,3 +225,10 @@ The editor workspace is absolutely anchored to the editor, rather than offset by
 ## v0.1.26 — Fullscreen control
 
 The fullscreen toggle beside zoom enters/exits native browser fullscreen for the main window. The toolbar remains visible; document zoom and the external presentation window retain their independent controls. The glyph and accessibility label track fullscreen changes, including browser-driven exits. On unsupported browsers, the app offers a message instead of simulating fullscreen.
+
+## v0.1.27 — ChromeOS-style fullscreen glyph
+
+The fullscreen and exit-fullscreen icons use filled, squared rectangular corner brackets. Fullscreen behavior and toolbar dimensions are unchanged.
+
+### v0.1.28 — Glass hover labels
+Editor tools, status actions and navigation controls now share an immediate dock-inspired hover label, with a 90ms entrance animation and keyboard focus support. Touch taps do not open labels. This is a visual approximation of CMDeck dock labels, not a verified port of its source.
