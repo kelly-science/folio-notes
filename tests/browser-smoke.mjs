@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.24.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.25.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -97,7 +97,9 @@ try{
   assert.ok(opened.pane[0]>=opened.viewport[0]&&opened.pane[1]>=opened.viewport[1]);
   assert.ok(opened.pane[0]+opened.pane[2]<=opened.viewport[0]+opened.viewport[2]+1);
   assert.ok(opened.pane[1]+opened.pane[3]<=opened.controls[1]+1);
-  if(opened.portrait)assert.ok(opened.pane[2]>opened.pane[3]);else assert.ok(opened.pane[3]>opened.pane[2]);
+  const compact=await page.evaluate(()=>{const s=document.querySelector('#pageScroll'),a=document.querySelector('#addPageSide'),p=document.querySelector('#pageSidebar');return {visible:!a.hidden&&a.getBoundingClientRect().width>0,overflowX:s.scrollWidth-s.clientWidth,overflowY:s.scrollHeight-s.clientHeight,touch:getComputedStyle(s).touchAction,edge:p.getBoundingClientRect().left}});
+  assert.ok(compact.visible,'PDF add-page tile is visible');assert.ok(compact.edge>=9);
+  if(opened.portrait){assert.equal(compact.touch,'pan-x');assert.ok(compact.overflowY<=1);assert.ok(opened.pane[2]<width-19,'one-page portrait pane must shrink to content')}else{assert.equal(compact.touch,'pan-y');assert.ok(compact.overflowX<=1);assert.ok(opened.pane[3]<800-300,'one-page landscape pane must shrink to content')}
   await page.locator('#closePages').click();await page.locator('#pageSidebar').waitFor({state:'hidden'});
   const closed=await geometry();for(const k of ['viewport','paper','scroll','controls'])assert.deepEqual(closed[k],opened[k],k);
   await page.locator('#pages').click();await page.locator('#pageSidebar').waitFor({state:'visible'});
@@ -145,7 +147,7 @@ try{
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.20.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.25.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -156,12 +158,25 @@ try{
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  const workerRecovery=await page.evaluate(async()=>{
-   const {performDiskBackup}=await import('./backup-client-v0.1.20.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.20.js');
+   const {performDiskBackup}=await import('./backup-client-v0.1.25.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.25.js');
    const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
    const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
    const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};
  });assert.deepEqual(workerRecovery,{portable:false,renderCalls:0,progress:1,count:1});
 
+ // A PDF can append a blank note page without replacing its original bytes.
+ await page.locator('#pages').click();await page.locator('#addPageSide').waitFor({state:'visible'});
+ const paneBefore=await page.locator('#pageSidebar').boundingBox();
+ await page.locator('#addPageSide').click();await page.waitForFunction(()=>document.querySelector('#pageIndicator').textContent==='2 / 2'&&document.querySelector('#loadMessage').hidden&&!document.querySelector('#paper').hidden);
+ await page.waitForFunction(h=>document.querySelector('#pageSidebar').getBoundingClientRect().height>h,paneBefore.height);
+ await page.locator('#closePages').click();await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
+ const appended=await page.evaluate(async version=>{
+   const {makeDocumentPDF}=await import(`./app-v${version}.js`),{PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
+   const record=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result.find(r=>r.name.includes('PDF-smoke')));q.result.close()};t.onerror=reject};q.onerror=reject});
+   const original=await PDFDocument.load(await record.pdf.arrayBuffer());const annotated=await PDFDocument.load(await (await makeDocumentPDF(record)).arrayBuffer());
+   const blank={...record,pages:record.pages.map(p=>({...p,strokes:[]}))};const vector=await PDFDocument.load(await (await makeDocumentPDF(blank)).arrayBuffer());
+   return {original:original.getPageCount(),exported:annotated.getPageCount(),blankExport:vector.getPageCount(),appended:record.pages[1].appended,paper:record.pages[1].paper};
+ },VERSION);assert.deepEqual(appended,{original:1,exported:2,blankExport:2,appended:true,paper:'blank'});
  // Ensure installation completes and the PDF can reopen offline, from IndexedDB.
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:60000});await context.setOffline(true);await page.reload();await page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'}).click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);await context.close();
  console.log('PASS: real PDF import, page render, responsive toolbar and sidebar clearance, zoom-aware ink, diagnostics, PDF export, and offline PDF reopen.');

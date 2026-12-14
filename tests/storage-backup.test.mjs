@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.20.js';
+import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.25.js';
 // In-memory implementation of the File System Access directory/file contract.
 const missing=()=>Object.assign(Error('Not found'),{name:'NotFoundError'});
 let writes=0,failName=null;
@@ -58,3 +58,10 @@ const [latest]=await listSnapshots(portableLibrary);assert.deepEqual((await read
 await writeLibrary(portableRoot,portableId,[folder,newest,rawRecord],renderer);assert.equal(rendered,5,'retry only regenerates the failed document');
 const renamedPDF=[...pdfs.children.keys()].find(n=>n.startsWith('Class notes renamed - '));await pdfs.removeEntry(renamedPDF);await writeLibrary(portableRoot,portableId,[folder,newest,rawRecord],renderer);assert.equal(rendered,6,'missing PDF is repaired even if editable snapshot unchanged');
 console.log('PASS: automatic PDF copies, unchanged-content reuse, rename, original bytes, failed PDF recovery isolation, retry and missing-file repair.');
+
+const appendedPDF={...rawRecord,pages:[...rawRecord.pages,{width:100,height:100,paper:'blank',strokes:[],appended:true}]};
+const appendSnapshot=await writeLibrary(portableRoot,portableId,[folder,newest,appendedPDF],renderer);
+assert.equal(rendered,7,'appending a blank page invalidates portable PDF cache');
+const restoredAppend=(await readLibrary(portableLibrary,appendSnapshot)).find(r=>r.id==='p2');
+assert.deepEqual(restoredAppend.pages,appendedPDF.pages);assert.deepEqual(new Uint8Array(await restoredAppend.pdf.arrayBuffer()),new Uint8Array(await rawPDF.arrayBuffer()));
+console.log('PASS: appended PDF pages persist in editable backups, preserve source bytes and invalidate the portable PDF cache.');

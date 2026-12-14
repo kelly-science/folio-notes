@@ -216,3 +216,8 @@ The existing page navigator opens as a horizontal, independently scrollable bott
 
 ### v0.1.24 — Workspace geometry hotfix
 The editor workspace is absolutely anchored to the editor, rather than offset by a measured negative margin. This prevents a toolbar wrap from temporarily shifting the document viewport. Browser smoke tests wait for responsive chrome measurement before checking exact viewport, paper, scrolling and navigation control geometry across close and reopen.
+
+## v0.1.25 — Content-sized glass navigator
+- Navigator fits content until the viewport cap; vertical in landscape, horizontal in portrait. The overlay never resizes the editor or projection.
+- Restores dotted Add Page tile for notebooks and allows appending blank pages to imported PDFs (original PDF bytes retained). Appended pages participate in export and editable/portable backups. Blank additions to unannotated PDFs preserve existing vector content.
+- New release-specific backup modules avoid stale cache mixtures. Existing data is unchanged.
