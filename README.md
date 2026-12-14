@@ -1,3 +1,7 @@
+# v0.1.33 — Expandable View Toolbar
+
+Centered overlay dock with page navigation, green plus / red X, pan, labeled Pen only switch, zoom and fullscreen. Add page remains in the navigator. The document viewport and projection geometry are unchanged.
+
 ## v0.1.32 — Glass Tool & Color Panel
 
 - Replaces modal ink options with a floating right-side overlay matching the page navigator. Re-select a tool to open or close its settings; changes apply immediately.

@@ -231,7 +231,7 @@
 :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,pre,pre *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (any-pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=file]),textarea,[contenteditable]:not([contenteditable="false"]){font-size:max(16px,1em)}}
 
-/* v0.1.32 — content-sized glass overlay; never participate in document layout. */
+/* v0.1.33 — content-sized glass overlay; never participate in document layout. */
 .editor .page-sidebar{
  bottom:auto;height:fit-content;max-height:max(0px,calc(100% - var(--chrome-height) - var(--nav-gap) - var(--nav-bottom)));
 }
@@ -246,18 +246,18 @@
  .editor .page-sidebar .add-page-tile{align-self:stretch;min-width:58px;margin:0;padding:3px 7px;}
 }
 
-/* v0.1.32 — main window fullscreen toggle, adjacent to zoom. */
+/* v0.1.33 — main window fullscreen toggle, adjacent to zoom. */
 .toolbar-scroll .last-tools #fullscreen{width:32px;height:34px;flex:none;padding:0;border-radius:8px}
 .toolbar-scroll .last-tools #fullscreen svg{width:18px;height:18px}
 @media(max-width:900px){.toolbar-scroll .last-tools #fullscreen{width:30px;height:32px}}
 
-/* v0.1.32 — dock-inspired floating tool labels. */
+/* v0.1.33 — dock-inspired floating tool labels. */
 .tool-hover-label{position:fixed;z-index:1000;pointer-events:none;max-width:calc(100vw - 16px);width:max-content;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;padding:5px 12px;border-radius:999px;border:1px solid #ffffff25;background:rgba(43,46,52,.82);color:#f5f6f8;font-size:12px;font-weight:500;line-height:18px;box-shadow:0 3px 12px #0004;-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);animation:toolHoverIn 90ms ease-out;}
 @keyframes toolHoverIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:translateY(0)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tool-hover-label{background:#30333bf5}}
 @media(prefers-reduced-motion:reduce){.tool-hover-label{animation:none}}
 
-/* v0.1.32 — CMDeck Build 126 universal command pill: exact dark elevated material.
+/* v0.1.33 — CMDeck Build 126 universal command pill: exact dark elevated material.
    Retain Folio's compact tab row sizing and keep save status outside the pill. */
 .tab-strip .header-controls{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;gap:7px;max-width:calc(100% - 6px)}
 .tab-strip .header-controls .tab-actions{position:relative;inset:auto;transform:none;flex:none;gap:0;padding:0;overflow:hidden;align-items:stretch;background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.19);box-shadow:0 3px 9px rgba(0,0,0,.19),inset 0 1px 1px rgba(255,255,255,.11);-webkit-backdrop-filter:blur(18px) saturate(1.18);backdrop-filter:blur(18px) saturate(1.18);border-radius:999px}
@@ -410,3 +410,75 @@ dialog label.setting-switch>span:first-child{min-width:0;flex:1}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.editor .right-tool-panel{background:#30333bef}}
 @media(prefers-reduced-motion:reduce){.editor .right-tool-panel,.panel-screen{transition:none!important}}
 
+
+/* v0.1.33 — centered navigation and viewing dock. Overlay only. */
+.editor .workspace .page-navigation.view-dock,.editor .workspace:has(.page-sidebar:not([hidden])) .page-navigation.view-dock{
+ left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9;
+ display:flex;align-items:center;gap:0;width:max-content;max-width:calc(100% - 20px);padding:5px;
+ border:1px solid #ffffff28;border-radius:26px;background:var(--nav-glass);backdrop-filter:blur(19px) saturate(135%);-webkit-backdrop-filter:blur(19px) saturate(135%);box-shadow:0 8px 28px #0005,inset 0 1px 0 #ffffff12;
+}
+.view-dock .dock-pages,.view-dock .dock-view-group{display:flex;align-items:center;justify-content:center;gap:2px;flex:none;white-space:nowrap}
+.view-dock .dock-pages{position:relative}
+.view-dock .dock-reveal{display:grid;grid-template-columns:0fr;min-width:0;opacity:0;transition:grid-template-columns 330ms cubic-bezier(.22,.8,.25,1),opacity 180ms ease;}
+.view-dock[data-expanded="true"] .dock-reveal{grid-template-columns:1fr;opacity:1}
+.view-dock .dock-reveal-inner{min-width:0;overflow:hidden}
+.view-dock .dock-view-group{width:max-content;padding-left:6px;margin-left:3px;border-left:1px solid #ffffff24}
+.view-dock button{height:36px;min-width:34px;padding:0 6px;color:#e0e6ef;flex:none;gap:5px}
+.view-dock button svg{width:20px;height:20px}
+.view-dock button.selected:not(#touchMode){background:#ffffff20;color:#8ccaff}
+.view-dock #pageIndicator{min-width:46px;font-size:12px}
+.view-dock #expandViewDock{width:34px;transition:background .16s ease}
+.view-dock #expandViewDock svg{transition:transform 300ms cubic-bezier(.22,.8,.25,1)}
+.view-dock[data-expanded="true"] #expandViewDock svg{transform:rotate(180deg)}
+.view-dock #expandViewDock{color:#c5cbd5}
+.view-dock #touchMode{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;padding:0 7px;background:transparent;font-size:12px;color:#e4e7ed}
+.view-dock #touchMode .dock-switch-track{position:relative;display:block;width:38px;height:23px;border-radius:999px;background:#555a63;box-shadow:inset 0 0 0 1px #ffffff18;transition:background .19s ease;flex:none}
+.view-dock #touchMode .dock-switch-track::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #0005;transition:transform .23s cubic-bezier(.2,.8,.2,1)}
+.view-dock #touchMode[aria-checked="true"] .dock-switch-track{background:#1684df}
+.view-dock #touchMode[aria-checked="true"] .dock-switch-track::after{transform:translateX(15px)}
+.view-dock #touchMode:focus-visible{outline:2px solid #83c7ff;outline-offset:1px}
+.view-dock .dock-separator{height:21px;width:1px;background:#ffffff25;margin:0 3px;flex:none}
+.view-dock .zoom-control{display:flex;align-items:center;gap:0;flex:none;border:0;background:none;padding:0}
+.view-dock .zoom-control button{width:29px;min-width:29px;padding:0}
+.view-dock .zoom-control #zoomLabel{width:46px;min-width:46px;font-size:12px}
+.view-dock #fullscreen{width:34px;min-width:34px;padding:0}
+@media(max-width:575px){
+ .editor .workspace .page-navigation.view-dock,.editor .workspace:has(.page-sidebar:not([hidden])) .page-navigation.view-dock{flex-direction:column;align-items:center;border-radius:24px}
+ .view-dock .dock-reveal{grid-template-columns:1fr;grid-template-rows:0fr;order:-1;transition:grid-template-rows 300ms cubic-bezier(.22,.8,.25,1),opacity 160ms ease;max-width:100%;}
+ .view-dock[data-expanded="true"] .dock-reveal{grid-template-rows:1fr}
+ .view-dock .dock-reveal-inner{min-height:0;overflow:hidden}
+ .view-dock .dock-view-group{margin:0;padding:0 0 3px;border-left:0;border-bottom:1px solid #ffffff24;gap:0}
+ .view-dock .dock-pages{gap:2px}
+ .view-dock #expandViewDock svg{transform:rotate(-90deg)}
+ .view-dock[data-expanded="true"] #expandViewDock svg{transform:rotate(90deg)}
+ .view-dock #touchMode{padding:0 4px;gap:5px;font-size:11px}
+ .view-dock .dock-separator{margin:0 2px}
+ .view-dock button{min-width:31px;padding:0 4px}
+ .view-dock .zoom-control button{width:26px;min-width:26px}
+ .view-dock .zoom-control #zoomLabel{width:42px;min-width:42px}
+ .view-dock #fullscreen{width:31px;min-width:31px}
+ .editor .right-tool-panel{max-height:max(0px,calc(100% - var(--chrome-height) - var(--nav-gap) - var(--nav-bottom)))}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.editor .workspace .page-navigation.view-dock{background:#30333bef}}
+@media(prefers-reduced-motion:reduce){.view-dock .dock-reveal,.view-dock #expandViewDock svg,.view-dock #touchMode .dock-switch-track,.view-dock #touchMode .dock-switch-track::after{transition:none!important}}
+
+/* One continuous expand/collapse control, always at the end of the dock. */
+.view-dock #expandViewDock{width:34px;min-width:34px;height:36px;padding:0;display:grid;place-items:center;border-radius:999px;background:transparent;color:#39c66e;transition:color 260ms ease,background 160ms ease;}
+.view-dock #expandViewDock:hover{background:#ffffff12}
+.view-dock #expandViewDock:focus-visible{outline:2px solid #83c7ff;outline-offset:1px}
+.view-dock #expandViewDock svg{width:23px;height:23px;fill:currentColor;stroke:none;transform:rotate(0deg);transition:transform 330ms cubic-bezier(.22,.8,.25,1);}
+.view-dock[data-expanded="true"] #expandViewDock{color:#ef5b61}
+.view-dock[data-expanded="true"] #expandViewDock svg{transform:rotate(45deg)}
+@media(max-width:575px){
+ .editor .workspace .page-navigation.view-dock,.editor .workspace:has(.page-sidebar:not([hidden])) .page-navigation.view-dock{display:grid;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:auto auto;justify-items:stretch;align-items:center;}
+ .view-dock .dock-pages{grid-row:2;grid-column:1;justify-content:center;}
+ .view-dock .dock-reveal{grid-row:1;grid-column:1/-1;order:0;width:max-content;max-width:0;justify-self:center;transition:grid-template-rows 300ms cubic-bezier(.22,.8,.25,1),max-width 330ms cubic-bezier(.22,.8,.25,1),opacity 160ms ease;}
+ .view-dock[data-expanded="true"] .dock-reveal{max-width:300px;}
+ .view-dock #expandViewDock{grid-row:2;grid-column:2;justify-self:end;}
+}
+@media(prefers-reduced-motion:reduce){.view-dock #expandViewDock{transition:none!important}}
+
+
+@media(orientation:portrait){.editor .page-sidebar{bottom:var(--nav-bottom)}}
+@media(max-width:575px){.view-dock .dock-view-group{max-width:100%;box-sizing:border-box}.view-dock[data-expanded="true"] .dock-reveal{max-width:min(300px,calc(100vw - 32px))}}
+@media(max-width:340px){.view-dock .dock-view-group{gap:0}.view-dock #touchMode{gap:3px;padding:0 2px}.view-dock #touchMode .dock-switch-track{width:34px}.view-dock #touchMode[aria-checked="true"] .dock-switch-track::after{transform:translateX(11px)}.view-dock .dock-separator{margin:0 1px}.view-dock .zoom-control button{min-width:24px;width:24px}.view-dock .zoom-control #zoomLabel{min-width:40px;width:40px}}

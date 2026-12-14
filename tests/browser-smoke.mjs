@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.32.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.33.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -139,6 +139,22 @@ try{
   await page.locator('#closeToolPanel').click();await page.locator('#inkSettings').waitFor({state:'hidden'});await page.locator('[data-tool=pen]').click();
  }
  await page.setViewportSize({width:1280,height:800});
+ // Verify the approved expandable view dock at narrow and wide viewports.
+ for(const width of [320,390,768,1280]){
+  await page.setViewportSize({width,height:800});
+  await page.waitForFunction(()=>{const e=document.querySelector('#editor');return parseFloat(e.style.getPropertyValue('--chrome-height'))===Math.ceil(e.querySelector('.editor-glass').getBoundingClientRect().height)});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const geometry=()=>page.evaluate(()=>['viewport','paper'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height,e.scrollLeft,e.scrollTop]}));
+  const before=await geometry();
+  await page.locator('#expandViewDock').click();await page.waitForTimeout(380);
+  assert.equal(await page.locator('#expandViewDock').getAttribute('aria-expanded'),'true');
+  const box=await page.locator('#viewDock').boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1,JSON.stringify(box));
+  assert.deepEqual(await geometry(),before,'dock expansion must not resize document');
+  const pen=page.locator('#touchMode'),prior=await pen.getAttribute('aria-checked');await pen.click();assert.notEqual(await pen.getAttribute('aria-checked'),prior);await pen.click();assert.equal(await pen.getAttribute('aria-checked'),prior);
+  await page.locator('[data-tool=hand]').click();assert.equal(await page.locator('[data-tool=hand]').getAttribute('aria-pressed'),'true');await page.locator('[data-tool=pen]').click();
+  await page.locator('#expandViewDock').click();await page.waitForTimeout(380);assert.equal(await page.locator('#dockViewControls').getAttribute('aria-hidden'),'true');assert.deepEqual(await geometry(),before,'dock collapse must preserve document');
+ }
+ await page.locator('#expandViewDock').click();await page.waitForTimeout(380);
  // Immediate glass labels, including dynamic fullscreen text and pointer dismissal.
  const hoverLabel=page.locator('#toolHoverLabel');
  await page.locator('[data-tool="pen"]').hover();await hoverLabel.waitFor({state:'visible'});assert.equal(await hoverLabel.textContent(),'Pen');
@@ -194,7 +210,7 @@ try{
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.32.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.33.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -205,7 +221,7 @@ try{
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  const workerRecovery=await page.evaluate(async()=>{
-   const {performDiskBackup}=await import('./backup-client-v0.1.32.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.32.js');
+   const {performDiskBackup}=await import('./backup-client-v0.1.33.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.33.js');
    const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
    const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
    const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};
