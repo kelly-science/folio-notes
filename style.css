@@ -231,7 +231,7 @@
 :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *,pre,pre *){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (any-pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=file]),textarea,[contenteditable]:not([contenteditable="false"]){font-size:max(16px,1em)}}
 
-/* v0.1.33 — content-sized glass overlay; never participate in document layout. */
+/* v0.1.34 — content-sized glass overlay; never participate in document layout. */
 .editor .page-sidebar{
  bottom:auto;height:fit-content;max-height:max(0px,calc(100% - var(--chrome-height) - var(--nav-gap) - var(--nav-bottom)));
 }
@@ -246,18 +246,18 @@
  .editor .page-sidebar .add-page-tile{align-self:stretch;min-width:58px;margin:0;padding:3px 7px;}
 }
 
-/* v0.1.33 — main window fullscreen toggle, adjacent to zoom. */
+/* v0.1.34 — main window fullscreen toggle, adjacent to zoom. */
 .toolbar-scroll .last-tools #fullscreen{width:32px;height:34px;flex:none;padding:0;border-radius:8px}
 .toolbar-scroll .last-tools #fullscreen svg{width:18px;height:18px}
 @media(max-width:900px){.toolbar-scroll .last-tools #fullscreen{width:30px;height:32px}}
 
-/* v0.1.33 — dock-inspired floating tool labels. */
+/* v0.1.34 — dock-inspired floating tool labels. */
 .tool-hover-label{position:fixed;z-index:1000;pointer-events:none;max-width:calc(100vw - 16px);width:max-content;white-space:normal;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;padding:5px 12px;border-radius:999px;border:1px solid #ffffff25;background:rgba(43,46,52,.82);color:#f5f6f8;font-size:12px;font-weight:500;line-height:18px;box-shadow:0 3px 12px #0004;-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);animation:toolHoverIn 90ms ease-out;}
 @keyframes toolHoverIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:translateY(0)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tool-hover-label{background:#30333bf5}}
 @media(prefers-reduced-motion:reduce){.tool-hover-label{animation:none}}
 
-/* v0.1.33 — CMDeck Build 126 universal command pill: exact dark elevated material.
+/* v0.1.34 — CMDeck Build 126 universal command pill: exact dark elevated material.
    Retain Folio's compact tab row sizing and keep save status outside the pill. */
 .tab-strip .header-controls{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;gap:7px;max-width:calc(100% - 6px)}
 .tab-strip .header-controls .tab-actions{position:relative;inset:auto;transform:none;flex:none;gap:0;padding:0;overflow:hidden;align-items:stretch;background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.19);box-shadow:0 3px 9px rgba(0,0,0,.19),inset 0 1px 1px rgba(255,255,255,.11);-webkit-backdrop-filter:blur(18px) saturate(1.18);backdrop-filter:blur(18px) saturate(1.18);border-radius:999px}
@@ -380,7 +380,6 @@ dialog label.setting-switch>span:first-child{min-width:0;flex:1}
 #tools .drawing-tool-section,#tools .utility-tool-section{display:flex;align-items:center;justify-content:center;gap:inherit;flex-shrink:0;max-width:100%}
 #tools .utility-tool-section{border-left:1px solid #ffffff20;padding-left:7px;margin-left:3px;min-height:28px}
 #tools [data-tool="pen"]{position:relative}
-#tools [data-tool="pen"].smart-on::after{content:'';width:6px;height:6px;border-radius:50%;background:#79c5ff;position:absolute;right:3px;top:3px;pointer-events:none}
 @media(max-width:900px){#tools .utility-tool-section{padding-left:4px;margin-left:1px}}
 @media(max-width:420px){#tools .utility-tool-section{border-left:0;border-top:1px solid #ffffff20;padding:3px 0 0;margin:0;flex-basis:100%}}
 
@@ -411,7 +410,7 @@ dialog label.setting-switch>span:first-child{min-width:0;flex:1}
 @media(prefers-reduced-motion:reduce){.editor .right-tool-panel,.panel-screen{transition:none!important}}
 
 
-/* v0.1.33 — centered navigation and viewing dock. Overlay only. */
+/* v0.1.34 — centered navigation and viewing dock. Overlay only. */
 .editor .workspace .page-navigation.view-dock,.editor .workspace:has(.page-sidebar:not([hidden])) .page-navigation.view-dock{
  left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9;
  display:flex;align-items:center;gap:0;width:max-content;max-width:calc(100% - 20px);padding:5px;

@@ -1,4 +1,8 @@
-# v0.1.33 — Expandable View Toolbar
+# v0.1.34 — Tool Indicator Cleanup
+
+Removed the blue Smart Shapes dot on the pen tool. Smart Shapes settings and selected-tool highlighting remain unchanged.
+
+## v0.1.33 — Expandable View Toolbar
 
 Centered overlay dock with page navigation, green plus / red X, pan, labeled Pen only switch, zoom and fullscreen. Add page remains in the navigator. The document viewport and projection geometry are unchanged.
 
