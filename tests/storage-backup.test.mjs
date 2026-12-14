@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.29.js';
+import {BACKUP_ROOT,packDocument,unpackDocument,writeLibrary,findLibraries,listSnapshots,readLibrary} from '../storage-backup-v0.1.30.js';
 // In-memory implementation of the File System Access directory/file contract.
 const missing=()=>Object.assign(Error('Not found'),{name:'NotFoundError'});
 let writes=0,failName=null;
@@ -65,3 +65,13 @@ assert.equal(rendered,7,'appending a blank page invalidates portable PDF cache')
 const restoredAppend=(await readLibrary(portableLibrary,appendSnapshot)).find(r=>r.id==='p2');
 assert.deepEqual(restoredAppend.pages,appendedPDF.pages);assert.deepEqual(new Uint8Array(await restoredAppend.pdf.arrayBuffer()),new Uint8Array(await rawPDF.arrayBuffer()));
 console.log('PASS: appended PDF pages persist in editable backups, preserve source bytes and invalidate the portable PDF cache.');
+
+// Reordered otherwise-identical PDF pages must invalidate portable copies.
+const ordered={...rawRecord,pdfPagesEdited:true,pages:[{width:100,height:100,sourcePage:2,strokes:[]},{width:100,height:100,sourcePage:1,strokes:[]}]};
+const orderedSnapshot=await writeLibrary(portableRoot,portableId,[folder,newest,ordered],renderer);
+assert.equal(rendered,8);const reordered={...ordered,pages:[...ordered.pages].reverse()};
+const reorderedSnapshot=await writeLibrary(portableRoot,portableId,[folder,newest,reordered],renderer);
+assert.equal(rendered,9,'source page order changes invalidate portable PDF');
+const restoredOrder=(await readLibrary(portableLibrary,reorderedSnapshot)).find(r=>r.id==='p2');
+assert.deepEqual(restoredOrder.pages.map(p=>p.sourcePage),[1,2]);assert.equal(restoredOrder.pdfPagesEdited,true);assert.deepEqual(new Uint8Array(await restoredOrder.pdf.arrayBuffer()),new Uint8Array(await rawPDF.arrayBuffer()));
+console.log('PASS: reordered source PDF identity is saved and invalidates the portable copy.');

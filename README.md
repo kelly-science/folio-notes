@@ -1,3 +1,7 @@
+## v0.1.30 — Drawing Tools & Page Editing
+
+Approved PNG drawing tools, reselect-to-configure, flat header, page editing with drag handles and persistent PDF page mapping, and outside-tap menu dismissal. Export and backups respect the edited page order; original imported PDFs are retained.
+
 ## v0.1.29 — Elevated Glass & Settings Switches
 
 - Animated accessible switches for general settings, automatic backups, and smart shapes.

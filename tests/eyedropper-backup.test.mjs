@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {samplePageColor} from '../eyedropper-v0.1.20.js';
-import {performDiskBackup,backupDeferred} from '../backup-client-v0.1.29.js';
+import {performDiskBackup,backupDeferred} from '../backup-client-v0.1.30.js';
 let coords=[];
 const canvas=(width,height,pixel)=>({width,height,getContext:()=>({getImageData:(x,y)=>{coords.push([x,y]);return {data:pixel}}})});
 const bg=canvas(200,400,[255,255,255,255]), ink=canvas(800,1600,[0,0,255,128]);
@@ -23,5 +23,5 @@ try{
  allowed=false;await assert.rejects(performDiskBackup({},'test',{...options,portable:true}),{name:'BackupDeferred'});assert.equal(rendered,1);assert.equal(recovered,3);assert.ok(instance.terminated);
  globalThis.Worker=class{constructor(){throw Error('unsupported')}};await assert.rejects(performDiskBackup({},'test',{...options,portable:false}),{name:'BackupDeferred'});assert.equal(backupDeferred().name,'BackupDeferred');
 }finally{if(original===undefined)delete globalThis.Worker;else globalThis.Worker=original}
-for(const f of ['build.mjs','sw.js']){const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');for(const asset of ['eyedropper-v0.1.20.js','backup-worker-v0.1.29.js','backup-client-v0.1.29.js'])assert.ok(t.includes(asset))}
+for(const f of ['build.mjs','sw.js']){const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');for(const asset of ['eyedropper-v0.1.20.js','backup-worker-v0.1.30.js','backup-client-v0.1.30.js'])assert.ok(t.includes(asset))}
 console.log('PASS: composite eyedropper sampling, scale and edge clamping, worker recovery without PDF rendering, deferred PDF requests, and offline asset wiring.');

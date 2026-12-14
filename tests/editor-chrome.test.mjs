@@ -25,7 +25,7 @@ assert.ok(!css.match(/\.toolbar-back\{[^}]*border-right/));
 assert.ok(!js.includes('Documents are saved in this browser'));
 assert.ok(js.includes('rotate(45 12 12)')); 
 assert.match(css,/\.page-sidebar \.landscape \.add-page-outline\{width:110px;height:78px\}/);
-const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.29');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
+const pkg=JSON.parse(read('package.json'));assert.equal(pkg.version,'0.1.30');for(const f of ['build.mjs','sw.js','.github/workflows/pages.yml'])assert.ok(read(f).includes('laser-v0.1.6.js'));
 assert.match(css,/\.tab-strip\{[^}]*background:rgba\(139,141,147,\.44\);[^}]*backdrop-filter:blur\(14px\)/);
 for(const selector of ['.tab-strip .tab','.tab-actions'])assert.ok(css.includes(selector+'{')&&css.slice(css.indexOf(selector+'{')).split('}')[0].includes('height:var(--tab-pill-height)'));
 assert.match(css,/\.tab-strip \.tab-close\{[^}]*width:var\(--tab-hit\);height:var\(--tab-hit\);[^}]*border-radius:50%/);
@@ -54,7 +54,7 @@ assert.match(css,/width:max-content;max-width:calc\(100% - 2 \* var\(--nav-gap\)
 assert.match(js,/\$\('addPage'\)\.hidden=\$\('addPageSide'\)\.hidden=false/);
 assert.match(js,/if\(doc.type==='pdf'\)p.appended=true/);
 assert.match(js,/if\(pdf&&!p.appended\)/);
-assert.match(js,/if\(r.type==='pdf'&&r.pages.every\(p=>!p.strokes\?\.length&&!p.appended\)\)return r.pdf/);
+assert.match(js,/if\(r.type==='pdf'&&!r.pdfPagesEdited&&r.pages.every\(p=>!p.strokes\?\.length&&!p.appended\)\)return r.pdf/);
 console.log('PASS: content-sized overlay, add-page tile and appended PDF page routing.');
 
 // Fullscreen control lives immediately after zoom, not in the presentation popup.
@@ -69,10 +69,20 @@ console.log('PASS: fullscreen button placement, native request/exit and browser 
 assert.ok(js.includes(`maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',minimize:'<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>'`));
 assert.match(html,/class="header-controls"><button id="saved"[^>]*>[^<]*<\/button><div class="tab-actions"/);
 assert.match(js,/querySelector\('.header-controls'\)/);
-assert.ok(css.includes('linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.035))'));
-assert.ok(css.includes('0 3px 9px rgba(0,0,0,.19),inset 0 1px 1px rgba(255,255,255,.11)'));
-assert.ok(css.includes('blur(18px) saturate(1.18)'));
+assert.match(css,/\.tab-strip \.header-controls \.tab-actions\{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none/);
+assert.match(css,/\.tab-strip \.header-controls \.tab-actions \.icon-btn svg\{width:21px;height:21px/);
 for(const id of ['backupEnabled','smartShapes'])assert.match(html,new RegExp(`class="switch-control"><input[^>]*id="${id}"[^>]*><span class="switch-track"`));
 assert.ok(js.includes("input.setAttribute('role','switch')"));assert.ok(js.includes("label.className='setting-switch'"));
 assert.match(css,/input:checked\+\.switch-track::before\{transform:translateX\(18px\)/);
-console.log('PASS: original fullscreen glyph, separate status, CMDeck elevated material, and accessible animated switches.');
+console.log('PASS: original fullscreen glyph, separate status, flat header controls, and accessible animated switches.');
+
+// Approved raster tools, separate grouping, selected-tool settings and page editing.
+for(const t of ['pen','eraser','pencil','highlighter','laser']){const path=`icons/tool-${t}-v0.1.30.png`;const png=readFileSync(new URL('../'+path,import.meta.url));assert.equal(png.readUInt32BE(0),0x89504e47);assert.ok(html.includes(path));assert.ok(read('sw.js').includes(path))}
+assert.ok(!html.includes('id="inkOptions"')&&!js.includes("$('inkOptions')"));
+assert.match(js,/if\(repeat&&configurableTools.has\(next\)\)\{openInkOptions\(\);return;/);
+assert.match(html,/data-tool="laser"[^]*?<\/div><div class="utility-tool-section"/);
+assert.ok(html.includes('id="editPages"')&&js.includes('startPageDrag')&&js.includes('finishPageDrag'));
+assert.ok(js.includes('pdfDoc.getPage(p.sourcePage??pageIndex+1)')&&js.includes('pdf.getPage(p.sourcePage??i+1)')&&js.includes('edited.copyPages(original'));
+assert.match(js,/dismissOnly[^]*?stopImmediatePropagation\(\)\}\n\},true\);/);
+assert.ok(read('storage-backup-v0.1.30.js').includes('appended,sourcePage'));
+console.log('PASS: approved drawing icons, grouped toolbar, direct options, page editing, source PDF identity and outside-tap dismissal.');

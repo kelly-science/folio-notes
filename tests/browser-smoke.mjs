@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
-import {samplePDF,VERSION} from '../reliability-v0.1.29.js';
+import {samplePDF,VERSION} from '../reliability-v0.1.30.js';
 const root=resolve('dist'),prefix='/folio-notes/';
 const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(!path.startsWith(prefix)){res.writeHead(404).end();return}const f=resolve(root,decodeURIComponent(path.slice(prefix.length))||'index.html');if(!f.startsWith(root+'/')||!(await stat(f)).isFile())throw Error('not found');res.writeHead(200,{'Content-Type':types[extname(f)]||'application/octet-stream','Cache-Control':'no-cache'}).end(await readFile(f))}catch{res.writeHead(404).end()}});
@@ -139,16 +139,16 @@ try{
  const enlarged=await sample();assert.ok(enlarged.alpha>0);await page.locator('#zoomLabel').click();
  await page.waitForFunction(w=>document.querySelector('#inkCanvas').width===w,initial.width);assert.ok((await sample()).alpha>0);
  // Verify the new tools and that navigation flushes queued ink to IndexedDB.
- await page.locator('#inkOptions').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkType').selectOption('ballpoint');await page.locator('#smartShapes').check();await page.locator('#inkSettingsForm button[type=submit]').click();
+ await page.locator('[data-tool=pen]').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkType').selectOption('ballpoint');await page.locator('#smartShapes').check();await page.locator('#inkSettingsForm button[type=submit]').click();
  const draw=async(y)=>{const b=await surface.boundingBox();await page.mouse.move(b.x+b.width*.2,b.y+b.height*y);await page.mouse.down();await page.mouse.move(b.x+b.width*.75,b.y+b.height*y,{steps:20});await page.mouse.up()};
  await draw(.40);assert.equal(await page.locator('#saved').innerText(),'Saving…');
- await page.locator('[data-tool=pencil]').click();await page.locator('#inkOptions').click();await page.locator('#inkOpacity').evaluate(el=>{el.value='25';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.52);
- await page.locator('[data-tool=highlighter]').click();await page.locator('#inkOptions').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.65);
+ await page.locator('[data-tool=pencil]').click();await page.locator('[data-tool=pencil]').click();await page.locator('#inkOpacity').evaluate(el=>{el.value='25';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.52);
+ await page.locator('[data-tool=highlighter]').click();await page.locator('[data-tool=highlighter]').click();await page.locator('#inkTip').selectOption('chisel');await page.locator('#inkSettingsForm button[type=submit]').click();await draw(.65);
  await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
  const saved=await page.evaluate(()=>new Promise((resolve,reject)=>{const o=indexedDB.open('folio-notes-v1',2);o.onsuccess=()=>{const r=o.result.transaction('items').objectStore('items').getAll();r.onsuccess=()=>{resolve(r.result.find(x=>x.name.includes('PDF-smoke')).pages[0].strokes);o.result.close()};r.onerror=reject};o.onerror=reject}));
  assert.equal(saved.at(-3).shape,'line');assert.equal(saved.at(-3).tip,'chisel');assert.equal(saved.at(-2).tool,'pencil');assert.equal(saved.at(-2).opacity,.25);assert.equal(saved.at(-2).brush,'grain-v3');assert.equal(saved.at(-1).tip,'chisel');await doc.click();await page.locator('#paper').waitFor({state:'visible'});
  // Eraser settings use page-space diameter and a UI-only circular footprint.
- await page.locator('[data-tool=eraser]').click();await page.locator('#inkOptions').click();await page.locator('#inkWidth').evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();
+ await page.locator('[data-tool=eraser]').click();await page.locator('[data-tool=eraser]').click();await page.locator('#inkWidth').evaluate(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.locator('#inkSettingsForm button[type=submit]').click();
  const er=await surface.boundingBox();await page.mouse.move(er.x+er.width*.25,er.y+er.height*.25);await page.locator('#eraserCursor').waitFor({state:'visible'});const footprint=await page.locator('#eraserCursor').boundingBox();assert.ok(Math.abs(footprint.width-er.width*.4)<1&&Math.abs(footprint.height-er.height*.4)<1);assert.ok(Math.abs(footprint.x+footprint.width/2-(er.x+er.width*.25))<1);
  assert.ok((await sample()).alpha>0);await page.mouse.down();await page.mouse.up();assert.equal((await sample()).alpha,0);await page.locator('#undo').click();assert.ok((await sample()).alpha>0);
  await page.locator('[data-tool=pen]').click();assert.ok(await page.locator('#eraserCursor').isHidden());
@@ -164,7 +164,7 @@ try{
  // using OPFS as a real FileSystemDirectoryHandle without a native picker.
  const portable=await page.evaluate(async version=>{
   const {makeDocumentPDF}=await import(`./app-v${version}.js`);
-  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.29.js');
+  const {writeLibrary,findLibraries,readLibrary}=await import('./storage-backup-v0.1.30.js');
   const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');
   const records=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result);q.result.close()};t.onerror=reject};q.onerror=reject});
   const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();
@@ -175,7 +175,7 @@ try{
   return {counts,recovered:(await readLibrary(library,manifest)).length};
  },VERSION);assert.deepEqual(portable.counts,[1,1]);assert.equal(portable.recovered,2);
  const workerRecovery=await page.evaluate(async()=>{
-   const {performDiskBackup}=await import('./backup-client-v0.1.29.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.29.js');
+   const {performDiskBackup}=await import('./backup-client-v0.1.30.js');const {findLibraries,readLibrary}=await import('./storage-backup-v0.1.30.js');
    const root=await navigator.storage.getDirectory(),id='Library-'+crypto.randomUUID();let renderCalls=0,progress=0;
    const result=await performDiskBackup(root,id,{portable:false,render:()=>{renderCalls++;throw Error('PDF not allowed during editing')},onRecovery:()=>progress++,allowMainThread:()=>false});
    const library=(await findLibraries(root)).find(x=>x.name===id);return {portable:result.portable,renderCalls,progress,count:(await readLibrary(library,result.manifest)).length};
@@ -194,6 +194,19 @@ try{
    const blank={...record,pages:record.pages.map(p=>({...p,strokes:[]}))};const vector=await PDFDocument.load(await (await makeDocumentPDF(blank)).arrayBuffer());
    return {original:original.getPageCount(),exported:annotated.getPageCount(),blankExport:vector.getPageCount(),appended:record.pages[1].appended,paper:record.pages[1].paper};
  },VERSION);assert.deepEqual(appended,{original:1,exported:2,blankExport:2,appended:true,paper:'blank'});
+ // Exercise reorder/delete with real imported PDF source pages of different dimensions.
+ const orderPDF=await page.evaluate(async()=>{const {PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');const d=await PDFDocument.create();d.addPage([200,300]);d.addPage([300,200]);d.addPage([250,350]);return Array.from(await d.save())});
+ await page.locator('#pdfInput').setInputFiles({name:'Page-order-smoke.pdf',mimeType:'application/pdf',buffer:Buffer.from(orderPDF)});
+ const orderDoc=page.locator('.tile[data-item-id]').filter({hasText:'Page-order-smoke'});await orderDoc.waitFor();await orderDoc.click();await page.locator('#paper').waitFor({state:'visible'});
+ if(await page.locator('#pages').getAttribute('aria-expanded')!=='true')await page.locator('#pages').click();await page.locator('#editPages').click();
+ await page.locator('.page-grabber').first().focus();await page.keyboard.press('ArrowDown');
+ await page.waitForFunction(()=>document.querySelector('#pageIndicator').textContent==='2 / 3');
+ await page.locator('.delete-page').last().click();await page.locator('#dialogOK').click();await page.waitForFunction(()=>document.querySelector('#pageIndicator').textContent==='2 / 2');
+ await page.locator('#editPages').click();await page.locator('#closePages').click();
+ await page.locator('#editorMenu').click();await page.locator('#menu').waitFor({state:'visible'});await page.locator('#inkCanvas').click({position:{x:30,y:30}});await page.locator('#menu').waitFor({state:'hidden'});
+ await page.locator('#back').click();await page.locator('#library').waitFor({state:'visible'});
+ const order=await page.evaluate(async version=>{const {makeDocumentPDF}=await import(`./app-v${version}.js`),{PDFDocument}=await import('./vendor/pdfjs-4.10.38-pdflib-1.17.1/pdf-lib.mjs');const r=await new Promise((resolve,reject)=>{const q=indexedDB.open('folio-notes-v1',2);q.onsuccess=()=>{const t=q.result.transaction('items').objectStore('items').getAll();t.onsuccess=()=>{resolve(t.result.find(r=>r.name==='Page-order-smoke'));q.result.close()};t.onerror=reject};q.onerror=reject});const original=await PDFDocument.load(await r.pdf.arrayBuffer());const exported=await PDFDocument.load(await (await makeDocumentPDF(r)).arrayBuffer());return {sources:r.pages.map(p=>p.sourcePage),original:original.getPageCount(),sizes:exported.getPages().map(p=>[p.getWidth(),p.getHeight()]),strokes:r.pages.map(p=>p.strokes.length)}},VERSION);
+ assert.deepEqual(order,{sources:[2,1],original:3,sizes:[[300,200],[200,300]],strokes:[0,0]});
  // Ensure installation completes and the PDF can reopen offline, from IndexedDB.
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:60000});await context.setOffline(true);await page.reload();await page.locator('.tile[data-item-id]').filter({hasText:'PDF-smoke'}).click();await page.locator('#paper').waitFor({state:'visible'});assert.equal(await page.locator('#loadMessage').isHidden(),true);await context.close();
  console.log('PASS: real PDF import, page render, responsive toolbar and sidebar clearance, zoom-aware ink, diagnostics, PDF export, and offline PDF reopen.');
