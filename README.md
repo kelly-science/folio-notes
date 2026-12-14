@@ -212,3 +212,7 @@ The document options and library settings menus expose Performance diagnostics (
 ## v0.1.22 — Adaptive Page Navigator
 
 The existing page navigator opens as a horizontal, independently scrollable bottom strip in portrait viewports and as a left sidebar in landscape. The document refits to the available space, and the existing page controls remain accessible above the strip. The selected page is brought into view when opening, changing pages or rotating, without resetting manual thumbnail scroll during background refreshes. No document storage, rendering, backup or PWA identity changes.
+
+
+### v0.1.24 — Workspace geometry hotfix
+The editor workspace is absolutely anchored to the editor, rather than offset by a measured negative margin. This prevents a toolbar wrap from temporarily shifting the document viewport. Browser smoke tests wait for responsive chrome measurement before checking exact viewport, paper, scrolling and navigation control geometry across close and reopen.

@@ -5,7 +5,7 @@ import {ProgressiveInkCache} from './progressive-ink-v0.1.21.js';
 import {IncrementalLiveInk} from './live-ink-v0.1.21.js';
 import {SAVE_IDLE,SAVE_MAX,BACKUP_IDLE,BACKUP_MAX,BACKUP_MIN,batchDelay,readInkSettings,recognizeShape,drawStyledInk,PENCIL_BRUSH,eraserDiameter,eraserFootprint,eraseStrokeHit} from './ink-v0.1.16.js';
 import {inkDimensions,paintProjectedPage} from './rendering-v0.1.14.js';
-import {VERSION,PDF_VERSION,VENDOR,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from './reliability-v0.1.23.js';
+import {VERSION,PDF_VERSION,VENDOR,assetURL,probeAsset,retryableEngineError,compareVersions,samplePDF} from './reliability-v0.1.24.js';
 import {LaserInk,drawLaser} from './laser-v0.1.6.js';
 import {canMove, strokeBounds, selectionBounds, lassoHits, transformStroke, resizeFactor, pinchGeometry} from './interactions-v0.1.9.js';
 import {BACKUP_ROOT,writeLibrary,findLibraries,listSnapshots,readLibrary,unpackDocument} from './storage-backup-v0.1.20.js';
